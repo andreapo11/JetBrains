@@ -16,38 +16,32 @@ function getPlayerId() {
 }
 const playerId = getPlayerId();
 let nickname = localStorage.getItem('hs:name');
-let joined = false;
+let mode = nickname ? 'connecting' : 'form'; // form | connecting | joined | waiting-next
 
 const socket = io();
+
+// ---------- joining ----------
 
 function join(name) {
   $('join-btn').disabled = true;
   socket.emit('player:join', { playerId, name }, (res) => {
     $('join-btn').disabled = false;
-    if (!res.ok) {
-      // e.g. nickname taken or game full: back to the form with the reason.
-      joined = false;
-      showJoinForm(res.error);
-      return;
+    if (res.code === 'in_progress') {
+      // Remember the name so we can join the next game automatically.
+      nickname = name;
+      localStorage.setItem('hs:name', name);
+      mode = 'waiting-next';
+    } else if (!res.ok) {
+      mode = 'form'; // e.g. nickname taken or game full
+      $('join-error').textContent = res.error;
+    } else {
+      nickname = name;
+      localStorage.setItem('hs:name', name);
+      mode = 'joined';
+      $('join-error').textContent = '';
     }
-    nickname = name;
-    localStorage.setItem('hs:name', name);
-    joined = true;
-    showLobby();
+    render();
   });
-}
-
-function showJoinForm(error = '') {
-  $('join-view').hidden = false;
-  $('lobby-view').hidden = true;
-  $('name').value = nickname ?? '';
-  $('join-error').textContent = error;
-}
-
-function showLobby() {
-  $('join-view').hidden = true;
-  $('lobby-view').hidden = false;
-  $('my-name').textContent = nickname;
 }
 
 $('join-form').addEventListener('submit', (e) => {
@@ -57,30 +51,92 @@ $('join-form').addEventListener('submit', (e) => {
 });
 
 $('rename').addEventListener('click', () => {
-  showJoinForm();
+  mode = 'form';
+  render();
   $('name').focus();
   $('name').select();
 });
 
-// Connection status + automatic rejoin when the connection comes back.
 socket.on('connect', () => {
   $('connection').hidden = true;
-  if (nickname) join(nickname);
+  if (nickname && mode !== 'form') join(nickname);
 });
 socket.on('disconnect', () => {
   $('connection').hidden = false;
   $('connection').textContent = 'Connection lost, reconnecting…';
 });
 
-socket.on('state', (state) => {
-  if (!joined) return;
+// ---------- game state ----------
+
+let state = null;
+let clockOffset = 0; // server clock minus our clock
+let lastPhase = null;
+
+socket.on('state', (s) => {
+  // The lobby reopened while we were waiting: join this game.
+  if (mode === 'waiting-next' && s.status === 'lobby' && !s.me) join(nickname);
+
+  // Buzz when the phase changes, so players notice without looking.
+  const phaseKey = `${s.status}:${s.round}:${s.phase}`;
+  if (lastPhase && phaseKey !== lastPhase && s.me) navigator.vibrate?.([200, 100, 200]);
+  lastPhase = phaseKey;
+
+  state = s;
+  clockOffset = s.serverNow - Date.now();
+  render();
+});
+
+// ---------- rendering ----------
+
+const ROLE_GOAL = {
+  hider: 'Stay hidden until the time runs out.',
+  seeker: 'Find and catch every hider.',
+};
+
+const INSTRUCTION = {
+  hider: {
+    hide: 'Go hide now! Find a spot before the seekers come.',
+    seek: 'Stay hidden! The seekers are searching.',
+  },
+  seeker: {
+    hide: 'Wait near the booth. The hiders are hiding.',
+    seek: 'Go and find the hiders!',
+  },
+};
+
+const COMING_SOON = {
+  hider: { seek: '📝 Soon: answer JetBrains questions here to find out where the seekers are.' },
+  seeker: { hide: '📝 Soon: answer JetBrains questions here to earn hints about the hiders.' },
+};
+
+function render() {
+  const status = state?.status;
+  const inGame = mode === 'joined' && state?.me && status !== 'lobby';
+
+  $('join-view').hidden = mode !== 'form';
+  $('lobby-view').hidden = !(mode === 'joined' && status === 'lobby');
+  $('spectator-view').hidden = mode !== 'waiting-next';
+  $('game-view').hidden = !(inGame && status === 'playing');
+  $('result-view').hidden = !(inGame && status === 'ended');
+  // Rules are for newcomers; hide them while playing to keep the screen focused.
+  $('rules').hidden = $('rules-title').hidden = inGame;
+
+  if (mode === 'form') $('name').value ||= nickname ?? '';
+  if (!state || mode !== 'joined') return;
+
+  if (status === 'lobby') renderLobby();
+  if (status === 'playing' && state.me) renderGame();
+  if (status === 'ended' && state.me) renderResult();
+}
+
+function renderLobby() {
   const { players, minPlayers } = state;
   const missing = minPlayers - players.length;
+  $('my-name').textContent = nickname;
   $('waiting').textContent =
     missing > 0
       ? `Waiting for ${missing} more player${missing === 1 ? '' : 's'}… (${players.length}/${minPlayers})`
-      : `${players.length} players are here. Get ready!`;
-
+      : `${players.length} players are here. The game can start any moment!`;
   $('players').replaceChildren(
     ...players.map((p) => {
       const li = document.createElement('li');
@@ -89,7 +145,37 @@ socket.on('state', (state) => {
       return li;
     }),
   );
-});
+}
 
-// Before the first connection, show the form if we've never joined.
-if (!nickname) showJoinForm();
+function renderGame() {
+  const { role } = state.me;
+  const { phase, round, rounds } = state;
+  $('role-card').className = `role-card ${role}`;
+  $('role-name').textContent = role === 'hider' ? 'HIDER' : 'SEEKER';
+  $('role-goal').textContent = ROLE_GOAL[role];
+  $('phase-box').className = `panel phase ${phase}`;
+  $('round').textContent = `Round ${round} of ${rounds}`;
+  $('phase-name').textContent = phase === 'hide' ? 'HIDE' : 'SEEK';
+  $('instruction').textContent = INSTRUCTION[role][phase];
+  $('coming-soon').textContent = COMING_SOON[role][phase] ?? '';
+  tick();
+}
+
+function renderResult() {
+  const hidersWon = state.winner === 'hiders';
+  const iWon = state.winner === `${state.me.role}s`;
+  $('winner').textContent = hidersWon ? 'Hiders win!' : 'Seekers win!';
+  $('winner').className = `winner ${hidersWon ? 'hider' : 'seeker'}`;
+  $('my-result').textContent = iWon ? 'Your team won! 🏆' : 'Good game! 👏';
+}
+
+// Countdown runs locally between updates, corrected by the server's clock.
+function tick() {
+  if (state?.status !== 'playing') return;
+  const left = Math.max(0, Math.ceil((state.phaseEndsAt - (Date.now() + clockOffset)) / 1000));
+  $('timer').textContent = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
+  $('timer').classList.toggle('urgent', left <= 10);
+}
+setInterval(tick, 250);
+
+render();

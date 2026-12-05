@@ -5,4 +5,7 @@ export const config = {
   minPlayers: num('MIN_PLAYERS', 6),
   maxPlayers: num('MAX_PLAYERS', 10),
   maxNameLength: 16,
+  rounds: num('ROUNDS', 5),
+  hideSeconds: num('HIDE_SECONDS', 60),
+  seekSeconds: num('SEEK_SECONDS', 60),
 };

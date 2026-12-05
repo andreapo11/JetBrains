@@ -20,14 +20,57 @@
         </p>
       </aside>
 
-      <main class="lobby panel">
-        <div class="lobby-head">
-          <h2>Players</h2>
-          <span class="mono count" id="count">0 / 6</span>
-        </div>
-        <p class="status" id="status"></p>
-        <ul class="players" id="players"></ul>
+      <main class="stage">
+        <!-- Lobby -->
+        <section class="lobby panel" id="lobby-view">
+          <div class="lobby-head">
+            <h2>Players</h2>
+            <span class="mono count" id="count">0 / 6</span>
+          </div>
+          <p class="status" id="status"></p>
+          <ul class="players" id="players"></ul>
+          <button class="primary big" id="start" disabled>Start game</button>
+          <p class="error" id="start-error"></p>
+        </section>
+
+        <!-- Game running -->
+        <section id="game-view" hidden>
+          <div class="phase panel" id="phase-box">
+            <div>
+              <p class="muted round" id="round"></p>
+              <h1 class="phase-name" id="phase-name"></h1>
+              <p class="phase-desc" id="phase-desc"></p>
+            </div>
+            <div class="timer mono" id="timer">0:00</div>
+          </div>
+          <div class="teams">
+            <div class="team panel hider">
+              <h2>Hiders</h2>
+              <ul id="hiders"></ul>
+            </div>
+            <div class="team panel seeker">
+              <h2>Seekers</h2>
+              <ul id="seekers"></ul>
+            </div>
+          </div>
+        </section>
+
+        <!-- Game over -->
+        <section class="result panel" id="result-view" hidden>
+          <p class="muted">Game over</p>
+          <h1 class="winner" id="winner"></h1>
+          <p class="result-desc" id="result-desc"></p>
+          <p>Students get all JetBrains IDEs <strong>for free</strong>: <span class="mono">jetbrains.com/student</span></p>
+          <button class="primary big" id="new-game">New game</button>
+        </section>
+
         <p class="offline" id="offline" hidden>Connecting to the game server…</p>
+
+        <div class="staff" id="staff" hidden>
+          <span class="muted">Staff:</span>
+          <button id="skip">Skip phase ⏭</button>
+          <button id="reset">Stop game</button>
+        </div>
       </main>
     </div>
     <script type="module" src="/src/host.js"></script>

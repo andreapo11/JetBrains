@@ -16,7 +16,7 @@ QRCode.toCanvas($('qr'), joinUrl, { width: 380, margin: 2 });
 $('join-url').textContent = joinUrl;
 $('warn').hidden = !isLocal;
 
-// ---------- live lobby ----------
+// ---------- connection ----------
 const socket = io();
 socket.on('connect', () => {
   $('offline').hidden = true;
@@ -24,15 +24,41 @@ socket.on('connect', () => {
 });
 socket.on('disconnect', () => ($('offline').hidden = false));
 
+$('start').onclick = () =>
+  socket.emit('booth:start', (res) => ($('start-error').textContent = res.ok ? '' : res.error));
+$('skip').onclick = () => socket.emit('booth:skip');
+$('reset').onclick = () => confirm('Stop this game and go back to the lobby?') && socket.emit('booth:reset');
+$('new-game').onclick = () => socket.emit('booth:reset');
+
+// ---------- rendering ----------
+let state = null;
+let clockOffset = 0; // server clock minus our clock
 let shown = new Set(); // player ids already on screen, to animate only new ones
 
-socket.on('state', (state) => {
-  const { players, minPlayers, maxPlayers } = state;
+socket.on('state', (s) => {
+  state = s;
+  clockOffset = s.serverNow - Date.now();
+  $('lobby-view').hidden = s.status !== 'lobby';
+  $('game-view').hidden = s.status !== 'playing';
+  $('result-view').hidden = s.status !== 'ended';
+  $('staff').hidden = s.status !== 'playing';
+  if (s.status === 'lobby') renderLobby(s);
+  if (s.status === 'playing') renderGame(s);
+  if (s.status === 'ended') renderResult(s);
+});
+
+const nameItem = (p, extraClass) => {
+  const li = document.createElement('li');
+  li.textContent = p.name; // textContent: nicknames are never treated as HTML
+  if (extraClass) li.classList.add(extraClass);
+  if (!p.connected) li.classList.add('offline-player');
+  return li;
+};
+
+function renderLobby({ players, minPlayers, maxPlayers }) {
   const n = players.length;
-
-  $('count').textContent = `${n} / ${maxPlayers}`;
-
   const missing = minPlayers - n;
+  $('count').textContent = `${n} / ${maxPlayers}`;
   $('status').textContent =
     n === 0
       ? 'Nobody here yet. Scan the QR code to join!'
@@ -42,15 +68,41 @@ socket.on('state', (state) => {
           ? 'The game is full!'
           : `Enough players to start! Up to ${maxPlayers - n} more can still join.`;
   $('status').classList.toggle('ready', missing <= 0);
+  $('start').disabled = missing > 0;
 
-  const list = $('players');
-  list.replaceChildren(
-    ...players.map((p) => {
-      const li = document.createElement('li');
-      li.textContent = p.name; // textContent: nicknames are never treated as HTML
-      if (!shown.has(p.id)) li.classList.add('new');
-      return li;
-    }),
-  );
+  $('players').replaceChildren(...players.map((p) => nameItem(p, shown.has(p.id) ? null : 'new')));
   shown = new Set(players.map((p) => p.id));
-});
+}
+
+const PHASE_TEXT = {
+  hide: { name: 'HIDE', desc: 'Hiders: find a hiding spot now! Seekers: stay at the booth.' },
+  seek: { name: 'SEEK', desc: 'Seekers: go and find the hiders! Hiders: stay hidden.' },
+};
+
+function renderGame({ round, rounds, phase, players }) {
+  $('round').textContent = `Round ${round} of ${rounds}`;
+  $('phase-name').textContent = PHASE_TEXT[phase].name;
+  $('phase-desc').textContent = PHASE_TEXT[phase].desc;
+  $('phase-box').className = `phase panel ${phase}`;
+  $('hiders').replaceChildren(...players.filter((p) => p.role === 'hider').map((p) => nameItem(p)));
+  $('seekers').replaceChildren(...players.filter((p) => p.role === 'seeker').map((p) => nameItem(p)));
+  tick();
+}
+
+function renderResult({ winner }) {
+  const hidersWon = winner === 'hiders';
+  $('winner').textContent = hidersWon ? 'Hiders win!' : 'Seekers win!';
+  $('winner').className = `winner ${hidersWon ? 'hider' : 'seeker'}`;
+  $('result-desc').textContent = hidersWon
+    ? 'Time is up and the hiders stayed hidden.'
+    : 'Every hider was caught.';
+}
+
+// Countdown runs locally between updates, corrected by the server's clock.
+function tick() {
+  if (state?.status !== 'playing') return;
+  const left = Math.max(0, Math.ceil((state.phaseEndsAt - (Date.now() + clockOffset)) / 1000));
+  $('timer').textContent = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
+  $('timer').classList.toggle('urgent', left <= 10);
+}
+setInterval(tick, 250);

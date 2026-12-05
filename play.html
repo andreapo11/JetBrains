@@ -34,10 +34,48 @@
         </div>
       </section>
 
+      <!-- Arrived while a game is running -->
+      <section id="spectator-view" hidden>
+        <div class="panel">
+          <p class="big">A game is in progress ⏳</p>
+          <p class="muted">You'll join the next game automatically. Keep this page open!</p>
+        </div>
+      </section>
+
+      <!-- Game running -->
+      <section id="game-view" hidden>
+        <div class="role-card" id="role-card">
+          <p class="role-label">You are a</p>
+          <p class="role-name" id="role-name"></p>
+          <p class="role-goal" id="role-goal"></p>
+        </div>
+        <div class="panel phase" id="phase-box">
+          <div class="phase-head">
+            <span class="muted" id="round"></span>
+            <span class="timer mono" id="timer">0:00</span>
+          </div>
+          <p class="phase-name" id="phase-name"></p>
+          <p class="instruction" id="instruction"></p>
+          <p class="muted small" id="coming-soon"></p>
+        </div>
+      </section>
+
+      <!-- Game over -->
+      <section id="result-view" hidden>
+        <div class="panel">
+          <p class="muted">Game over</p>
+          <p class="winner" id="winner"></p>
+          <p class="big" id="my-result"></p>
+          <p>Students get all JetBrains IDEs <strong>for free</strong>.</p>
+          <a class="button primary" href="https://www.jetbrains.com/community/education/#students" target="_blank" rel="noopener">Get your free license</a>
+          <p class="muted small">Stay on this page to play the next game.</p>
+        </div>
+      </section>
+
       <p class="connection" id="connection" hidden>Connecting…</p>
 
-      <h2 class="rules-title">How to play</h2>
-      <ol class="steps">
+      <h2 class="rules-title" id="rules-title">How to play</h2>
+      <ol class="steps" id="rules">
         <li class="panel">
           <strong>Get a team</strong>
           <span class="muted">Half of the players hide, half of them seek.</span>

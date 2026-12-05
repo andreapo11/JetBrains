@@ -41,13 +41,18 @@ io.on('connection', (socket) => {
     socket.join('booth');
     socket.emit('state', game.publicState());
   });
+  socket.on('booth:start', (ack) => reply(ack, game.start()));
+  socket.on('booth:skip', () => game.skipPhase());
+  socket.on('booth:reset', () => game.reset());
 
   // Player phones
   socket.on('player:join', ({ playerId, name } = {}, ack) => {
     if (typeof playerId !== 'string' || !playerId) return reply(ack, { ok: false, error: 'Missing id' });
     const res = game.join(playerId, name);
-    if (res.ok) socketPlayers.set(socket.id, playerId);
+    // Late arrivals also get updates, so they can join as soon as the lobby reopens.
+    if (res.ok || res.code === 'in_progress') socketPlayers.set(socket.id, playerId);
     reply(ack, res);
+    if (res.code === 'in_progress') socket.emit('state', game.viewFor(playerId));
   });
 
   socket.on('disconnect', () => {
@@ -60,5 +65,7 @@ io.on('connection', (socket) => {
 
 http.listen(PORT, () => {
   console.log(`Hide & Seek server running on http://localhost:${PORT}`);
-  console.log(`Players: min ${config.minPlayers}, max ${config.maxPlayers}`);
+  console.log(
+    `Players: ${config.minPlayers}-${config.maxPlayers} · ${config.rounds} rounds × (${config.hideSeconds}s hide + ${config.seekSeconds}s seek)`,
+  );
 });

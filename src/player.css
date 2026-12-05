@@ -156,3 +156,125 @@ button.link {
   display: grid;
   place-items: center;
 }
+
+/* ---------- in game ---------- */
+
+:root {
+  --hider: #ff318c;
+  --seeker: #087cfa;
+}
+
+.big {
+  font-size: 1.4rem;
+  margin: 0 0 6px;
+}
+
+#game-view:not([hidden]) {
+  display: grid;
+  gap: 12px;
+}
+
+.role-card {
+  border-radius: 16px;
+  padding: 20px;
+  color: #fff;
+}
+
+.role-card.hider {
+  background: var(--hider);
+}
+
+.role-card.seeker {
+  background: var(--seeker);
+}
+
+.role-label {
+  margin: 0;
+  opacity: 0.85;
+}
+
+.role-name {
+  font-size: 2.6rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  margin: 0;
+}
+
+.role-goal {
+  margin: 4px 0 0;
+}
+
+.phase {
+  border: 3px solid transparent;
+}
+
+.phase.hide {
+  border-color: var(--hider);
+}
+
+.phase.seek {
+  border-color: var(--seeker);
+}
+
+.phase-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.timer {
+  font-size: 2rem;
+}
+
+.timer.urgent {
+  color: #ff4d4d;
+}
+
+.phase-name {
+  font-size: 3rem;
+  font-weight: 700;
+  margin: 4px 0;
+}
+
+.phase.hide .phase-name {
+  color: var(--hider);
+}
+
+.phase.seek .phase-name {
+  color: var(--seeker);
+}
+
+.instruction {
+  font-size: 1.2rem;
+  margin: 0 0 8px;
+}
+
+/* ---------- result ---------- */
+
+.winner {
+  font-size: 2.6rem;
+  font-weight: 700;
+  margin: 0 0 8px;
+}
+
+.winner.hider {
+  color: var(--hider);
+}
+
+.winner.seeker {
+  color: var(--seeker);
+}
+
+a.button {
+  display: block;
+  font-weight: 600;
+  border-radius: 12px;
+  padding: 14px 20px;
+  text-decoration: none;
+  margin: 12px 0;
+}
+
+a.button.primary {
+  background: var(--accent);
+  color: #000;
+}
