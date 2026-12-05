@@ -1,4 +1,4 @@
-# JetBrains Hide & Seek: Implementation Plan
+ok# JetBrains Hide & Seek: Implementation Plan
 
 > Based on `SPEC.md` (Draft v1) · Solo developer · 12-hour budget
 > Open questions in SPEC §14 use their **default answers** unless decided otherwise.
