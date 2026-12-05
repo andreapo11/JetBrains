@@ -1,0 +1,57 @@
+@font-face {
+  font-family: 'JetBrains Sans';
+  src: url('/fonts/JetBrainsSans-Regular.woff2');
+}
+@font-face {
+  font-family: 'JetBrains Mono';
+  src: url('/fonts/JetBrainsMono-Regular.woff2');
+}
+
+:root {
+  --bg: #0c0c10;
+  --panel: #19191f;
+  --panel-2: #24242c;
+  --text: #f2f2f5;
+  --muted: #9a9aa8;
+  --warn: #fdb60d;
+  --accent: linear-gradient(90deg, #ff318c, #fc801d, #fdb60d);
+  font-family: 'JetBrains Sans', system-ui, sans-serif;
+  color: var(--text);
+  background: var(--bg);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+}
+
+h1,
+h2 {
+  margin: 0 0 0.4em;
+  font-weight: 600;
+}
+
+.mono {
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.gradient-text {
+  background: var(--accent);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.panel {
+  background: var(--panel);
+  border-radius: 16px;
+  padding: 20px;
+}

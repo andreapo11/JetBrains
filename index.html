@@ -1,45 +1,23 @@
 <!doctype html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <link rel="icon" type="image/svg+xml" href="/webstorm-icon-logo.svg" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>WS playground</title>
-  <link rel="stylesheet" href="/style.css">
-</head>
-<body>
-<header class="logo">
-  <a href="https://www.jetbrains.com/webstorm/">
-    <img src="/webstorm-logo.svg" alt="WebStorm logo" width="344"
-         height="90">
-  </a>
-</header>
-<main id="app">
-  <h1 class="title">
-    Thank you for trying it out. <br /> Your first project is up and running
-    now.
-    Nina
-    Andrea
-    Super
-    Marko
-    OK
-  </h1>
-  <section class="counter">
-    <div class="counter-info">
-      <p class="counter-text">Counter is</p>
-      <p class="counter-value" id="counter-value"></p>
-    </div>
-    <div class="counter-interaction">
-      <button id="increaseByOne" type="button">+1</button>
-      <button id="increaseByTwo" type="button">+2</button>
-      <button id="decreaseByOne" type="button">-1</button>
-      <button id="decreaseByTwo" type="button">-2</button>
-    </div>
-  </section>
-</main>
-<footer class="technologies">
-  <img src="/technologies.svg" alt="List of supported technologies">
-</footer>
-<script type="module" src="/src/main.js"></script>
-</body>
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/webstorm-icon-logo.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>JetBrains Hide &amp; Seek · Booth</title>
+  </head>
+  <body>
+    <main class="booth">
+      <img src="/webstorm-logo.svg" alt="JetBrains WebStorm" class="logo" />
+      <h1 class="title">Hide <span class="gradient-text">&amp;</span> Seek</h1>
+      <p class="tagline muted">Scan to play. Learn about JetBrains while you hunt.</p>
+      <canvas id="qr" aria-label="QR code to join the game"></canvas>
+      <p class="mono join-url" id="join-url"></p>
+      <p class="warn" id="warn" hidden>
+        ⚠️ This page is open on <strong>localhost</strong>, so phones can’t reach the QR link.<br />
+        Run <span class="mono">npm run tunnel</span> and open this page through the https link it prints.
+      </p>
+    </main>
+    <script type="module" src="/src/host.js"></script>
+  </body>
 </html>

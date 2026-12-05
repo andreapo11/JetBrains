@@ -1,0 +1,38 @@
+.booth {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 32px;
+  gap: 8px;
+}
+
+.logo {
+  width: 240px;
+}
+
+.title {
+  font-size: 4rem;
+  margin: 12px 0 0;
+}
+
+.tagline {
+  font-size: 1.4rem;
+  margin: 0 0 16px;
+}
+
+#qr {
+  border-radius: 20px;
+}
+
+.join-url {
+  color: var(--muted);
+  word-break: break-all;
+}
+
+.warn {
+  color: var(--warn);
+  max-width: 520px;
+}
