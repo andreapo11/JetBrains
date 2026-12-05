@@ -377,3 +377,78 @@ button.choice.wrong {
 #q-next {
   width: 100%;
 }
+
+/* ---------- compact layout while playing ---------- */
+/* Keeps role, phase and timer small so the question is visible without scrolling. */
+
+body.in-game .welcome {
+  padding-top: 12px;
+}
+
+body.in-game .eyebrow,
+body.in-game .title {
+  display: none;
+}
+
+body.in-game .role-card {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: 12px;
+}
+
+body.in-game .role-label {
+  font-size: 0.9rem;
+}
+
+body.in-game .role-name {
+  font-size: 1.4rem;
+}
+
+body.in-game .role-goal {
+  display: none;
+}
+
+body.in-game .phase {
+  padding: 10px 14px;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  grid-template-areas:
+    'name round timer'
+    'instr instr instr';
+  align-items: center;
+  column-gap: 12px;
+  text-align: left;
+}
+
+body.in-game .phase-head {
+  display: contents;
+}
+
+body.in-game #round {
+  grid-area: round;
+  font-size: 0.85rem;
+}
+
+body.in-game .timer {
+  grid-area: timer;
+  font-size: 1.6rem;
+}
+
+body.in-game .phase-name {
+  grid-area: name;
+  font-size: 1.8rem;
+  margin: 0;
+}
+
+body.in-game .instruction {
+  grid-area: instr;
+  font-size: 0.95rem;
+  margin: 4px 0 0;
+}
+
+body.in-game #game-view:not([hidden]) {
+  gap: 8px;
+}

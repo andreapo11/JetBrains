@@ -115,6 +115,8 @@ function render() {
   $('result-view').hidden = !(inGame && status === 'ended');
   // Rules are for newcomers; hide them while playing to keep the screen focused.
   $('rules').hidden = $('rules-title').hidden = inGame;
+  // During play, use a compact header so the question fits on screen without scrolling.
+  document.body.classList.toggle('in-game', !!inGame && status === 'playing');
 
   if (mode === 'form') $('name').value ||= nickname ?? '';
   if (!state || mode !== 'joined') return;
