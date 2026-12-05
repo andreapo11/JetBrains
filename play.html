@@ -28,6 +28,10 @@
       <section id="lobby-view" hidden>
         <div class="panel joined">
           <p class="big">You're in, <strong id="my-name"></strong>! 🎉</p>
+          <div class="motion-card" id="motion-card">
+            <p id="motion-card-text"></p>
+            <button type="button" class="primary" id="motion-allow" hidden>📱 Allow motion access</button>
+          </div>
           <p id="waiting" class="muted"></p>
           <ul class="players" id="players"></ul>
           <p class="muted small">Keep this page open. The game starts from the booth screen.</p>
@@ -40,6 +44,7 @@
         <div class="panel">
           <p class="big">A game is in progress ⏳</p>
           <p class="muted">You'll join the next game automatically. Keep this page open!</p>
+          <p class="left-out" id="left-out" hidden>The game started without you because your motion check wasn't on. Turn it on when you rejoin the lobby.</p>
         </div>
       </section>
 
@@ -129,7 +134,6 @@
         <h2>Don't move!</h2>
         <p>You have to stand still until your timer says you can go.</p>
         <p><strong>If you move again, you'll be disqualified.</strong></p>
-        <button type="button" class="primary" id="warning-ok">OK, I'll stay still</button>
       </div>
     </div>
 

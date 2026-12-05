@@ -54,6 +54,7 @@ export class Game {
       role: null,
       score: 0,
       releaseAt: null,
+      motionReady: false, // phone has motion access and its sensor delivers data
       warnings: 0,
       warnedAt: 0,
       disqualified: false,
@@ -75,12 +76,32 @@ export class Game {
 
   // ---------- game flow ----------
 
+  /** Can this player take part in the next game? */
+  isReady(p) {
+    return p.connected && (p.motionReady || !config.requireMotion);
+  }
+
+  /** The phone reports whether its motion check works (permission given + sensor data arriving). */
+  setMotionReady(id, ready) {
+    const p = this.players.get(id);
+    if (!p || p.motionReady === !!ready) return;
+    p.motionReady = !!ready;
+    this.onChange();
+  }
+
   start() {
     if (this.status !== 'lobby') return { ok: false, error: 'A game is already running.' };
-    const players = [...this.players.values()].filter((p) => p.connected);
+    const players = [...this.players.values()].filter((p) => this.isReady(p));
     if (players.length < config.minPlayers) {
-      return { ok: false, error: `At least ${config.minPlayers} players are needed.` };
+      return {
+        ok: false,
+        error: config.requireMotion
+          ? `At least ${config.minPlayers} players with the motion check turned on are needed.`
+          : `At least ${config.minPlayers} players are needed.`,
+      };
     }
+    // Players who aren't ready sit this game out; they can join the next one.
+    for (const p of [...this.players.values()]) if (!this.isReady(p)) this.players.delete(p.id);
 
     // Half hide, half seek. With an odd number the extra player seeks.
     const hiders = Math.floor(players.length / 2);
@@ -263,10 +284,20 @@ export class Game {
       winner: this.winner,
       minPlayers: config.minPlayers,
       maxPlayers: config.maxPlayers,
+      requireMotion: config.requireMotion,
       players: [...this.players.values()]
         .sort((a, b) => a.joinedAt - b.joinedAt)
         // releaseAt: when a waiting player who answered correctly may start moving early.
-        .map(({ id, name, connected, role, score, releaseAt }) => ({ id, name, connected, role, score, releaseAt })),
+        .map(({ id, name, connected, role, score, releaseAt, motionReady, disqualified }) => ({
+          id,
+          name,
+          connected,
+          role,
+          score,
+          releaseAt,
+          ready: motionReady || !config.requireMotion,
+          disqualified,
+        })),
     };
   }
 

@@ -12,6 +12,9 @@ export const config = {
   // Reward for a correct answer: a waiting player may start moving this many seconds early.
   earlyReleaseSeconds: num('EARLY_RELEASE_SECONDS', 10),
   // Motion check: waiting players must stay still.
+  // Players need a working motion sensor (and permission) to play. Set REQUIRE_MOTION=false
+  // to test with laptops, which have no motion sensor.
+  requireMotion: process.env.REQUIRE_MOTION !== 'false',
   phaseStartGraceSeconds: num('PHASE_START_GRACE_SECONDS', 3), // time to stop when a phase begins
   afterWarningGraceSeconds: num('AFTER_WARNING_GRACE_SECONDS', 5), // time to stop after a warning
 };

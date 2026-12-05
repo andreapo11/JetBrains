@@ -566,3 +566,39 @@ body.in-game .motion-status {
 .dq-overlay .muted {
   color: rgba(255, 255, 255, 0.75);
 }
+
+/* ---------- motion check required to play ---------- */
+
+.motion-card {
+  border-radius: 12px;
+  padding: 12px 14px;
+  margin: 12px 0;
+  text-align: left;
+}
+
+.motion-card p {
+  margin: 0;
+}
+
+.motion-card.ok {
+  background: rgba(33, 215, 137, 0.15);
+  color: #21d789;
+}
+
+.motion-card.needed {
+  background: rgba(253, 182, 13, 0.15);
+  color: var(--warn);
+}
+
+.motion-card button {
+  width: 100%;
+  margin-top: 10px;
+}
+
+.players li.not-ready {
+  opacity: 0.5;
+}
+
+.left-out {
+  color: var(--warn);
+}

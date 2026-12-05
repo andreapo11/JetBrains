@@ -251,6 +251,12 @@ Rule change: seekers now **"freeze where you are"** during HIDE, not "wait at th
 - Real Chrome with simulated walking: warning screen, then disqualified screen.
 - **Still to do on real phones:** check the sensitivity while walking with the phone in hand and in a pocket.
 
+### Update: motion check required, 3 s warning, booth notice
+- **Motion check required to play.** In the lobby each phone shows whether its motion check works (✅ ready / 📱 "Allow motion access" / ❌ "no motion sensor, play on a phone"). The booth marks players who aren't ready with ⏳. **Start counts only ready players**, and players who aren't ready are left out and join the next game automatically.
+- **The warning shows for 3 seconds and disappears by itself.** No button, so nobody can walk around while "confirming" it.
+- **The booth screen announces disqualifications** with a red notice ("❌ Bo is disqualified…") and marks the name in the team list.
+- Testing with laptops: `npm run dev:quick:laptop` switches the motion requirement off.
+
 ### Known limits
 - Only works while the game page is open (a locked phone isn't checked).
 - Laptops have no motion sensor, so private-window test players are never checked.

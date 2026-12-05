@@ -17,7 +17,8 @@ function getPlayerId() {
 }
 const playerId = getPlayerId();
 let nickname = localStorage.getItem('hs:name');
-let mode = nickname ? 'connecting' : 'form'; // form | connecting | joined | waiting-next
+let mode = nickname ? 'connecting' : 'form';
+let leftOut = false; // the last game started without us // form | connecting | joined | waiting-next
 
 const socket = io();
 
@@ -39,6 +40,7 @@ function join(name) {
       nickname = name;
       localStorage.setItem('hs:name', name);
       mode = 'joined';
+      reportMotionReady(true);
       $('join-error').textContent = '';
     }
     render();
@@ -78,6 +80,12 @@ let lastPhase = null;
 socket.on('state', (s) => {
   // The lobby reopened while we were waiting: join this game.
   if (mode === 'waiting-next' && s.status === 'lobby' && !s.me) join(nickname);
+  // The game started without us (motion check wasn't on): wait for the next one.
+  if (mode === 'joined' && !s.me && s.status !== 'lobby') {
+    mode = 'waiting-next';
+    leftOut = true;
+  }
+  if (s.status === 'lobby') leftOut = false;
 
   // Buzz when the phase changes, so players notice without looking.
   const phaseKey = `${s.status}:${s.round}:${s.phase}`;
@@ -114,6 +122,7 @@ function render() {
   $('join-view').hidden = mode !== 'form';
   $('lobby-view').hidden = !(mode === 'joined' && status === 'lobby');
   $('spectator-view').hidden = mode !== 'waiting-next';
+  $('left-out').hidden = !leftOut;
   $('game-view').hidden = !(inGame && status === 'playing');
   $('result-view').hidden = !(inGame && status === 'ended');
   // Rules are for newcomers; hide them while playing to keep the screen focused.
@@ -132,17 +141,20 @@ function render() {
 
 function renderLobby() {
   const { players, minPlayers } = state;
-  const missing = minPlayers - players.length;
+  const ready = players.filter((p) => p.ready).length;
+  const missing = minPlayers - ready;
   $('my-name').textContent = nickname;
+  renderMotionCard();
   $('waiting').textContent =
     missing > 0
-      ? `Waiting for ${missing} more player${missing === 1 ? '' : 's'}… (${players.length}/${minPlayers})`
-      : `${players.length} players are here. The game can start any moment!`;
+      ? `Waiting for ${missing} more ready player${missing === 1 ? '' : 's'}… (${ready}/${minPlayers})`
+      : `${ready} players are ready. The game can start any moment!`;
   $('players').replaceChildren(
     ...players.map((p) => {
       const li = document.createElement('li');
-      li.textContent = p.name;
+      li.textContent = p.ready ? p.name : `⏳ ${p.name}`;
       if (p.id === playerId) li.classList.add('me');
+      if (!p.ready) li.classList.add('not-ready');
       return li;
     }),
   );
@@ -265,7 +277,8 @@ const detectWalking = createStepDetector();
 const needsMotionPermission = typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function';
 let motionPermission = needsMotionPermission ? 'unknown' : 'granted';
 let motionWorks = false; // true once the phone actually delivers sensor data
-let warningSeen = false; // the player tapped "OK" on the warning
+let lastWarnings = null; // to notice the moment a warning arrives
+let warningTimer = null;
 
 async function requestMotionPermission() {
   if (!needsMotionPermission || motionPermission === 'granted') return;
@@ -275,6 +288,7 @@ async function requestMotionPermission() {
     motionPermission = 'denied';
   }
   updateMotionStatus();
+  render();
 }
 $('motion-enable').addEventListener('click', requestMotionPermission);
 
@@ -289,7 +303,11 @@ let lastReport = 0;
 window.addEventListener('devicemotion', (e) => {
   const a = e.accelerationIncludingGravity;
   if (!a || a.x === null) return;
-  motionWorks = true;
+  if (!motionWorks) {
+    motionWorks = true;
+    reportMotionReady();
+    render();
+  }
   if (!detectWalking(a.x, a.y, a.z, e.timeStamp) || !mustStayStill()) return;
   if (Date.now() - lastReport < 1000) return;
   lastReport = Date.now();
@@ -316,14 +334,60 @@ function updateMotionStatus() {
 function renderMotionOverlays() {
   const me = state?.me;
   const playing = state?.status === 'playing' && mode === 'joined';
-  if (!me?.warnings) warningSeen = false; // new game
   $('dq-overlay').hidden = !(playing && me?.disqualified);
-  $('warning-overlay').hidden = !(playing && me?.warnings > 0 && !me.disqualified && !warningSeen);
+
+  // A new warning: show it for 3 seconds, then let the player get back to the game.
+  const warnings = me?.warnings ?? 0;
+  if (lastWarnings !== null && warnings > lastWarnings && !me.disqualified) {
+    $('warning-overlay').hidden = false;
+    clearTimeout(warningTimer);
+    warningTimer = setTimeout(() => ($('warning-overlay').hidden = true), 3000);
+  }
+  if (!playing || me?.disqualified) $('warning-overlay').hidden = true;
+  lastWarnings = warnings;
 }
-$('warning-ok').addEventListener('click', () => {
-  warningSeen = true;
-  renderMotionOverlays();
-});
+
+// ---------- motion check required to play ----------
+
+let motionReported = null;
+function reportMotionReady(force = false) {
+  if (mode !== 'joined') return;
+  if (!force && motionReported === motionWorks) return;
+  motionReported = motionWorks;
+  socket.emit('motion:ready', motionWorks);
+}
+
+// Laptops never deliver sensor data; after a moment we can say so.
+let motionCheckedLongEnough = false;
+setTimeout(() => {
+  motionCheckedLongEnough = true;
+  render();
+}, 2500);
+
+function renderMotionCard() {
+  const required = state?.requireMotion;
+  let text;
+  let allow = false;
+  if (motionWorks) {
+    text = '✅ Motion check is on. You\'re ready to play!';
+  } else if (!required) {
+    text = '🧪 Test mode: the motion check isn\'t required.';
+  } else if (needsMotionPermission && motionPermission === 'denied') {
+    text = '❌ Motion access was blocked. Close this tab, scan the QR code again and tap “Allow”.';
+  } else if (needsMotionPermission && motionPermission !== 'granted') {
+    text = '📱 To play, allow motion access. It checks you stand still when you have to.';
+    allow = true;
+  } else if (motionCheckedLongEnough) {
+    text = '❌ This device has no motion sensor. Please play on a phone.';
+  } else {
+    text = 'Checking your motion sensor…';
+  }
+  $('motion-card-text').textContent = text;
+  $('motion-allow').hidden = !allow;
+  $('motion-card').className = `motion-card ${motionWorks || !required ? 'ok' : 'needed'}`;
+}
+$('motion-allow').addEventListener('click', requestMotionPermission);
+
 setInterval(updateMotionStatus, 250);
 
 render();

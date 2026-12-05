@@ -12,7 +12,10 @@ const SEEK = config.seekSeconds * 1000;
 
 function gameWith(n) {
   const g = new Game();
-  for (let i = 0; i < n; i++) g.join(`p${i}`, `Player${i}`);
+  for (let i = 0; i < n; i++) {
+    g.join(`p${i}`, `Player${i}`);
+    g.setMotionReady(`p${i}`, true);
+  }
   return g;
 }
 // Advance the fake clock in small steps, like real time passing

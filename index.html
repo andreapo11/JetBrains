@@ -21,6 +21,7 @@
       </aside>
 
       <main class="stage">
+        <p class="toast" id="toast" hidden></p>
         <!-- Lobby -->
         <section class="lobby panel" id="lobby-view">
           <div class="lobby-head">
@@ -28,6 +29,7 @@
             <span class="mono count" id="count">0 / 6</span>
           </div>
           <p class="status" id="status"></p>
+          <p class="muted motion-note" id="motion-note" hidden>⏳ = hasn't turned on the motion check yet. Only players with it on can play.</p>
           <ul class="players" id="players"></ul>
           <button class="primary big" id="start" disabled>Start game</button>
           <p class="error" id="start-error"></p>

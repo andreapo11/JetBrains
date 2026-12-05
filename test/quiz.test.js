@@ -12,7 +12,10 @@ const EARLY = config.earlyReleaseSeconds * 1000;
 
 function startedGame(n = 10) {
   const g = new Game();
-  for (let i = 0; i < n; i++) g.join(`p${i}`, `Player${i}`);
+  for (let i = 0; i < n; i++) {
+    g.join(`p${i}`, `Player${i}`);
+    g.setMotionReady(`p${i}`, true);
+  }
   g.start();
   return g;
 }

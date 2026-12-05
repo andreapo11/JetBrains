@@ -36,6 +36,7 @@ let clockOffset = 0; // server clock minus our clock
 let shown = new Set(); // player ids already on screen, to animate only new ones
 
 socket.on('state', (s) => {
+  announceDisqualified(s);
   state = s;
   clockOffset = s.serverNow - Date.now();
   $('lobby-view').hidden = s.status !== 'lobby';
@@ -52,27 +53,36 @@ const nameItem = (p, extraClass) => {
   li.textContent = p.name; // textContent: nicknames are never treated as HTML
   if (extraClass) li.classList.add(extraClass);
   if (!p.connected) li.classList.add('offline-player');
+  if (p.disqualified) li.classList.add('disqualified');
   // Answered correctly: may move early once this time passes (see tick()).
   if (p.releaseAt) li.dataset.releaseAt = p.releaseAt;
   return li;
 };
 
-function renderLobby({ players, minPlayers, maxPlayers }) {
+function renderLobby({ players, minPlayers, maxPlayers, requireMotion }) {
   const n = players.length;
-  const missing = minPlayers - n;
+  const ready = players.filter((p) => p.ready).length;
+  const missing = minPlayers - ready;
   $('count').textContent = `${n} / ${maxPlayers}`;
+  const notReady = n - ready;
   $('status').textContent =
     n === 0
       ? 'Nobody here yet. Scan the QR code to join!'
       : missing > 0
-        ? `Waiting for ${missing} more player${missing === 1 ? '' : 's'} (at least ${minPlayers} needed)`
-        : n >= maxPlayers
-          ? 'The game is full!'
-          : `Enough players to start! Up to ${maxPlayers - n} more can still join.`;
+        ? `Waiting for ${missing} more ready player${missing === 1 ? '' : 's'} (at least ${minPlayers} needed)`
+        : `${ready} players ready. Press Start!` +
+          (notReady ? ` (${notReady} without motion check will join the next game)` : '');
   $('status').classList.toggle('ready', missing <= 0);
   $('start').disabled = missing > 0;
+  $('motion-note').hidden = !requireMotion;
 
-  $('players').replaceChildren(...players.map((p) => nameItem(p, shown.has(p.id) ? null : 'new')));
+  $('players').replaceChildren(
+    ...players.map((p) => {
+      const li = nameItem(p, shown.has(p.id) ? null : 'new');
+      if (!p.ready) li.classList.add('not-ready');
+      return li;
+    }),
+  );
   shown = new Set(players.map((p) => p.id));
 }
 
@@ -142,3 +152,18 @@ function tick() {
   }
 }
 setInterval(tick, 250);
+
+// ---------- disqualification notice ----------
+
+let knownDisqualified = new Set();
+let toastTimer = null;
+function announceDisqualified(s) {
+  const now = new Set(s.players.filter((p) => p.disqualified).map((p) => p.id));
+  const fresh = s.players.filter((p) => p.disqualified && !knownDisqualified.has(p.id));
+  knownDisqualified = now;
+  if (!fresh.length || s.status !== 'playing') return;
+  $('toast').textContent = `❌ ${fresh.map((p) => p.name).join(', ')} ${fresh.length === 1 ? 'is' : 'are'} disqualified: moved while they had to stand still!`;
+  $('toast').hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => ($('toast').hidden = true), 6000);
+}

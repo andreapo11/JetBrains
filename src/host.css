@@ -349,3 +349,41 @@ button:disabled {
   font-size: 0.7em;
   color: #21d789;
 }
+
+/* ---------- motion check: readiness + disqualification ---------- */
+
+.players li.not-ready {
+  opacity: 0.45;
+}
+
+.players li.not-ready::before {
+  content: '⏳ ';
+}
+
+.motion-note {
+  margin: -12px 0 20px;
+}
+
+.team li.disqualified {
+  text-decoration: line-through;
+  color: #ff4d4d;
+}
+
+.team li.disqualified::after {
+  content: '❌ disqualified';
+  font-size: 0.7em;
+  text-decoration: none;
+  display: inline-block;
+  margin-left: 0.5em;
+}
+
+.toast {
+  background: #c81428;
+  color: #fff;
+  font-size: 1.6rem;
+  font-weight: 700;
+  border-radius: 16px;
+  padding: 18px 24px;
+  margin: 0;
+  animation: pop 0.4s ease-out;
+}
