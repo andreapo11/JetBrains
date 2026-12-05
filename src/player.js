@@ -92,10 +92,47 @@ socket.on('state', (s) => {
   if (lastPhase && phaseKey !== lastPhase && s.me) navigator.vibrate?.([200, 100, 200]);
   lastPhase = phaseKey;
 
+  announceOthers(s);
   state = s;
   clockOffset = s.serverNow - Date.now();
   render();
 });
+
+// ---------- notices about other players ----------
+
+const TEAM = { hider: 'Hider', seeker: 'Seeker' };
+let known = null; // what we knew about each player in the previous update
+
+/** Compare with the previous update and announce news about OTHER players. */
+function announceOthers(s) {
+  if (s.status !== 'playing' || !s.me) {
+    known = null;
+    return;
+  }
+  const before = known;
+  known = new Map(s.players.map((p) => [p.id, { releaseAt: p.releaseAt, disqualified: p.disqualified }]));
+  if (!before) return; // first update (e.g. after a reload): nothing is "news"
+
+  for (const p of s.players) {
+    const was = before.get(p.id);
+    if (p.id === playerId || !was) continue;
+    const who = `${p.name} (${TEAM[p.role] ?? 'player'})`;
+    if (p.disqualified && !was.disqualified) {
+      showToast(`❌ ${who} is disqualified: moved while they had to stand still!`, 'bad');
+    } else if (p.releaseAt && !was.releaseAt) {
+      showToast(`⚡ ${who} answered correctly and can move ${s.earlyReleaseSeconds} s early!`, 'good');
+    }
+  }
+}
+
+function showToast(text, kind) {
+  const el = document.createElement('div');
+  el.className = `toast ${kind}`;
+  el.textContent = text; // names are never treated as HTML
+  $('toasts').append(el);
+  setTimeout(() => el.classList.add('leaving'), 3600);
+  setTimeout(() => el.remove(), 4000);
+}
 
 // ---------- rendering ----------
 
