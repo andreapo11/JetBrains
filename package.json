@@ -9,7 +9,7 @@
     "build": "vite build",
     "start": "node server/index.js",
     "test": "node --test",
-    "dev:quick": "HIDE_SECONDS=20 SEEK_SECONDS=20 ROUNDS=3 npm run dev"
+    "dev:quick": "MIN_PLAYERS=2 HIDE_SECONDS=20 SEEK_SECONDS=20 ROUNDS=3 npm run dev"
   },
   "devDependencies": {
     "concurrently": "^10.1.0",
