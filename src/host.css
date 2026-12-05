@@ -1,179 +1,328 @@
+/* Booth screen styled like the terminal tool window of a JetBrains IDE (New UI, dark). */
+
 :root {
-  --hider: #ff318c;
-  --seeker: #087cfa;
+  --ij-bg: #1e1f22; /* terminal background */
+  --ij-chrome: #2b2d30; /* tool window header, status bar */
+  --ij-block: #26282c; /* command block */
+  --ij-border: #393b40;
+  --ij-text: #dfe1e5;
+  --ij-muted: #9da0a8;
+  --ij-dim: #6f737a;
+  --ij-accent: #3574f0;
+  --t-green: #73bd79;
+  --t-yellow: #d5b778;
+  --t-red: #f75464;
+  --t-blue: #6ea0ff;
+  --hider: #ff5fa2;
+  --seeker: #6ea0ff;
+  /* Scales with the screen so it stays readable from a distance. */
+  --fs: clamp(15px, 1.15vw, 22px);
 }
 
-.booth {
-  min-height: 100vh;
+html,
+body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--ij-bg);
+  color: var(--ij-text);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: var(--fs);
+}
+
+p,
+h1,
+ul {
+  margin: 0;
+}
+
+b {
+  color: #fff;
+}
+
+.window {
+  height: 100vh;
   display: grid;
-  grid-template-columns: minmax(380px, 1fr) 1.3fr;
-  gap: 32px;
-  padding: 32px;
-  align-items: stretch;
+  grid-template-rows: auto 1fr auto;
 }
 
-.join {
+/* ---------- header (tool window bar) ---------- */
+
+.titlebar {
+  display: flex;
+  align-items: center;
+  gap: 1.2em;
+  padding: 0 1.4em;
+  height: 3.4em;
+  background: var(--ij-chrome);
+  border-bottom: 1px solid var(--ij-border);
+  font-family: 'JetBrains Sans', system-ui, sans-serif;
+  font-size: 0.95em;
+}
+
+.tw-title {
+  font-weight: 700;
+}
+
+.tab {
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  padding: 0 0.3em;
+  border-bottom: 2px solid transparent;
+}
+
+.tab.active {
+  border-bottom-color: var(--ij-accent);
+}
+
+.tab-x,
+.tab-plus {
+  color: var(--ij-dim);
+}
+
+.jb-logo {
+  margin-left: auto;
+  height: 2.8em;
+  width: 2.8em;
+}
+
+/* ---------- terminal area ---------- */
+
+.term {
+  min-height: 0;
+  padding: 1.2em 1.4em;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  gap: 8px;
+  gap: 1em;
+  overflow: hidden;
 }
 
-.logo {
-  width: 240px;
+.view {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  gap: 1em;
 }
 
-.title {
-  font-size: 4rem;
-  margin: 12px 0 0;
+.lobby,
+.game {
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
 }
 
-.tagline {
-  font-size: 1.3rem;
-  margin: 0 0 16px;
+.result {
+  grid-template-rows: 1fr auto;
 }
 
-#qr {
-  border-radius: 20px;
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 1em;
+  min-height: 0;
 }
 
-.join-url {
-  color: var(--muted);
-  word-break: break-all;
+.grow {
+  flex: 1;
+  min-height: 0;
+}
+
+/* A command block, like in the JetBrains terminal */
+.block {
+  background: var(--ij-block);
+  border: 1px solid var(--ij-border);
+  border-radius: 10px;
+  padding: 1em 1.2em;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35em;
+}
+
+/* The live prompt at the bottom: no box, just a separator line */
+.block.active {
+  background: transparent;
+  border-color: transparent;
+  border-top: 1px solid var(--ij-border);
+  border-radius: 0;
+  padding-left: 0.2em;
+}
+
+.git {
+  color: var(--t-yellow);
+}
+
+.branch {
+  color: var(--t-green);
+}
+
+.cmd {
+  font-weight: 700;
+  color: #fff;
+  margin-bottom: 0.5em;
+}
+
+.cmd.small {
+  margin: 0;
+}
+
+.out {
+  line-height: 1.5;
+}
+
+.dim {
+  color: var(--ij-dim);
 }
 
 .warn {
-  color: var(--warn);
-  max-width: 520px;
-}
-
-.stage {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-}
-
-.stage > section:not([hidden]) {
-  flex: 1;
-}
-
-#game-view:not([hidden]) {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-}
-
-button {
-  font: inherit;
-  font-weight: 600;
-  border: 0;
-  border-radius: 12px;
-  padding: 12px 18px;
-  cursor: pointer;
-  color: var(--text);
-  background: var(--panel-2);
-}
-
-button.primary {
-  background: var(--accent);
-  color: #000;
-}
-
-button.big {
-  font-size: 1.6rem;
-  padding: 18px 48px;
-  margin-top: 24px;
-  align-self: flex-start;
-}
-
-button:disabled {
-  background: var(--panel-2);
-  color: var(--muted);
-  cursor: not-allowed;
+  color: var(--t-yellow);
 }
 
 .error {
-  color: #ff4d4d;
+  color: var(--t-red);
+  min-height: 1em;
 }
 
 /* ---------- lobby ---------- */
 
-.lobby {
-  display: flex;
-  flex-direction: column;
-  padding: 32px;
+.join {
+  align-items: flex-start;
 }
 
-.lobby-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
+.qr-wrap {
+  background: #fff;
+  border-radius: 12px;
+  padding: 0.6em;
+  margin: 0.4em 0 0.8em;
+  line-height: 0;
 }
 
-.lobby-head h2 {
-  font-size: 2.2rem;
+#qr {
+  width: min(30vw, 50vh) !important;
+  height: auto !important;
 }
 
-.count {
-  font-size: 2.2rem;
+.big-out {
+  font-size: 1.4em;
+  font-weight: 700;
+  color: #fff;
+}
+
+#join-url {
+  word-break: break-all;
+}
+
+.headline {
+  font-size: 2em;
+  font-weight: 700;
+  color: #fff;
 }
 
 .status {
-  font-size: 1.3rem;
-  color: var(--muted);
-  margin: 0 0 24px;
+  color: var(--t-yellow);
 }
 
 .status.ready {
-  color: #21d789;
+  color: var(--t-green);
 }
 
-.players {
+.muted-name {
+  color: var(--ij-dim);
+  text-decoration: underline dotted;
+}
+
+/* `ls`-style list of names */
+.ls {
   list-style: none;
   padding: 0;
-  margin: 0;
   display: flex;
   flex-wrap: wrap;
-  gap: 12px;
+  gap: 0.6em 2.2em;
+  font-size: 1.55em;
   align-content: flex-start;
 }
 
-.players li {
-  background: var(--panel-2);
-  border-radius: 999px;
-  padding: 12px 22px;
-  font-size: 1.5rem;
+.ls li {
+  color: var(--t-green);
 }
 
-.players li.new {
-  animation: pop 0.5s ease-out;
+.ls li.not-ready {
+  color: var(--ij-dim);
 }
 
-@keyframes pop {
-  0% {
-    transform: scale(0.6);
+.ls li.new {
+  animation: type-in 0.5s steps(6);
+}
+
+@keyframes type-in {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+/* "Run" button at the live prompt */
+.run-line {
+  display: flex;
+  align-items: center;
+  gap: 1.2em;
+}
+
+.run {
+  font: inherit;
+  font-size: 1.3em;
+  font-weight: 700;
+  color: #fff;
+  background: var(--ij-accent);
+  border: 0;
+  border-radius: 8px;
+  padding: 0.5em 1em;
+  cursor: pointer;
+}
+
+.run .tri {
+  color: #b9f0bd;
+  margin-right: 0.3em;
+}
+
+.run:disabled {
+  background: var(--ij-chrome);
+  color: var(--ij-dim);
+  cursor: not-allowed;
+}
+
+.run:disabled .tri {
+  color: var(--ij-dim);
+}
+
+.hint {
+  color: var(--ij-dim);
+}
+
+.run:disabled ~ .hint {
+  visibility: hidden;
+}
+
+.cursor {
+  width: 0.6em;
+  height: 1.2em;
+  background: var(--ij-text);
+  animation: blink 1s steps(1) infinite;
+}
+
+@keyframes blink {
+  50% {
     opacity: 0;
-  }
-  70% {
-    transform: scale(1.08);
-  }
-  100% {
-    transform: scale(1);
-    opacity: 1;
   }
 }
 
 /* ---------- game ---------- */
 
 .phase {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 24px;
-  padding: 28px 32px;
-  border: 4px solid transparent;
+  flex: 1;
 }
 
 .phase.hide {
@@ -184,15 +333,20 @@ button:disabled {
   border-color: var(--seeker);
 }
 
-.round {
-  font-size: 1.3rem;
-  margin: 0;
+.phase-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5em;
+  flex-wrap: wrap;
+  margin: auto 0;
 }
 
 .phase-name {
-  font-size: 6rem;
+  font-size: 6.5em;
   line-height: 1;
-  margin: 8px 0;
+  font-weight: 800;
+  letter-spacing: 0.04em;
 }
 
 .phase.hide .phase-name {
@@ -203,75 +357,154 @@ button:disabled {
   color: var(--seeker);
 }
 
-.phase-desc {
-  font-size: 1.3rem;
-  margin: 0;
-}
-
 .timer {
-  font-size: 7rem;
+  font-size: 7em;
+  line-height: 1;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
 }
 
 .timer.urgent {
-  color: #ff4d4d;
+  color: var(--t-red);
 }
 
-.teams {
+.phase-desc {
+  font-size: 1.2em;
+}
+
+.queue {
+  flex-direction: row;
+  align-items: center;
+  gap: 1.2em;
+}
+
+#qr-small {
+  width: 7em !important;
+  height: 7em !important;
+  border-radius: 6px;
+}
+
+.team-cols {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 20px;
-  flex: 1;
+  gap: 1.5em;
+  margin-top: 0.5em;
 }
 
-.team h2 {
-  font-size: 1.8rem;
+.team-head {
+  font-weight: 700;
+  font-size: 1.3em;
+  margin-bottom: 0.6em;
 }
 
-.team.hider h2 {
+.team-head.hider {
   color: var(--hider);
 }
 
-.team.seeker h2 {
+.team-head.seeker {
   color: var(--seeker);
 }
 
-.team ul {
+.team-head .dim {
+  font-weight: 400;
+  font-size: 0.75em;
+}
+
+.team {
   list-style: none;
   padding: 0;
-  margin: 0;
   display: grid;
-  gap: 8px;
-  font-size: 1.5rem;
+  gap: 0.45em;
+  font-size: 1.5em;
 }
 
-.offline-player {
-  opacity: 0.4;
-  font-style: italic;
+.team li.caught {
+  color: var(--ij-dim);
+  text-decoration: line-through;
 }
 
-.offline-player::after {
-  content: ' (offline)';
-  font-size: 0.7em;
+.caught-by {
+  font-size: 0.6em;
+  color: var(--seeker);
+  display: inline-block;
+  margin-left: 0.8em;
+}
+
+.team li.disqualified {
+  color: var(--t-red);
+  text-decoration: line-through;
+}
+
+.team li.disqualified::after {
+  content: 'disqualified';
+  font-size: 0.6em;
+  margin-left: 0.6em;
+  display: inline-block;
+}
+
+.team li.early::after {
+  content: '→ moving early';
+  font-size: 0.6em;
+  margin-left: 0.6em;
+  color: var(--t-green);
+}
+
+.team li.offline-player {
+  opacity: 0.45;
+}
+
+/* Notices look like a finished command: green = catch, red = failed (exit code) */
+.notice {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 1.35em;
+  font-weight: 700;
+  animation: drop 0.3s ease-out;
+}
+
+.notice.catch {
+  border-color: var(--t-green);
+  background: rgba(115, 189, 121, 0.08);
+}
+
+.notice.catch::after {
+  content: 'Process finished ✓';
+  color: var(--t-green);
+  font-size: 0.75em;
+  font-weight: 400;
+}
+
+.notice.bad {
+  border-color: var(--t-red);
+  background: rgba(247, 84, 100, 0.07);
+}
+
+.notice.bad::after {
+  content: 'Exit code 1 ❗';
+  color: var(--t-red);
+  font-size: 0.75em;
+  font-weight: 400;
+}
+
+@keyframes drop {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
 }
 
 /* ---------- result ---------- */
 
-.result {
-  display: flex;
-  flex-direction: column;
+.result-block {
   justify-content: center;
-  align-items: center;
-  text-align: center;
-  font-size: 1.3rem;
-}
-
-.result button.big {
-  align-self: center;
 }
 
 .winner {
-  font-size: 5rem;
-  margin: 0;
+  font-size: 5em;
+  line-height: 1.1;
+  font-weight: 800;
+  margin: 0.2em 0;
 }
 
 .winner.hider {
@@ -282,133 +515,77 @@ button:disabled {
   color: var(--seeker);
 }
 
-/* ---------- misc ---------- */
-
-.offline {
-  color: var(--warn);
-}
-
-.staff {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  justify-content: flex-end;
-  opacity: 0.4;
-}
-
-.staff:hover {
-  opacity: 1;
-}
-
-/* ---------- leaderboard ---------- */
-
-.board h2 {
-  font-size: 1.8rem;
-}
-
-.leaderboard {
-  margin: 0;
-  padding-left: 1.4em;
-  display: grid;
-  gap: 8px;
-  font-size: 1.4rem;
-}
-
-.leaderboard li span:last-child {
-  float: right;
-}
-
-.leaderboard .hider {
-  color: var(--hider);
-}
-
-.leaderboard .seeker {
-  color: var(--seeker);
-}
-
-.leaderboard .empty {
-  list-style: none;
-  margin-left: -1.4em;
-  color: var(--muted);
-  font-size: 1.1rem;
-}
-
-.leaderboard.final {
-  width: min(480px, 100%);
-  text-align: left;
-  margin: 8px 0 20px;
-}
-
-/* Waiting player who answered correctly and is now allowed to move early */
-.team li.early::after {
-  content: ' 🏃 moving early';
-  font-size: 0.7em;
-  color: #21d789;
-}
-
-/* ---------- motion check: readiness + disqualification ---------- */
-
-.players li.not-ready {
-  opacity: 0.45;
-}
-
-.players li.not-ready::before {
-  content: '⏳ ';
-}
-
-.motion-note {
-  margin: -12px 0 20px;
-}
-
-.team li.disqualified {
-  text-decoration: line-through;
-  color: #ff4d4d;
-}
-
-.team li.disqualified::after {
-  content: '❌ disqualified';
-  font-size: 0.7em;
-  text-decoration: none;
-  display: inline-block;
-  margin-left: 0.5em;
-}
-
-.toast {
-  background: #c81428;
-  color: #fff;
-  font-size: 1.6rem;
-  font-weight: 700;
-  border-radius: 16px;
-  padding: 18px 24px;
-  margin: 0;
-  animation: pop 0.4s ease-out;
-}
-
-/* ---------- catching ---------- */
-
-.team li.caught {
-  opacity: 0.5;
-}
-
-.caught-by {
-  font-size: 0.7em;
-  color: var(--seeker);
-}
-
-.team-count {
-  margin: -8px 0 12px;
-  font-size: 1.1rem;
-}
-
-.toast.catch {
-  background: var(--seeker);
+.result-desc {
+  font-size: 1.4em;
+  color: var(--t-green);
 }
 
 .catches {
   list-style: none;
   padding: 0;
-  margin: 0 0 12px;
-  font-size: 1.3rem;
+  margin: 0.6em 0 1em;
   display: grid;
-  gap: 4px;
+  gap: 0.3em;
+  font-size: 1.2em;
+}
+
+.cta {
+  font-size: 1.2em;
+}
+
+.link {
+  color: var(--t-blue);
+  text-decoration: underline;
+}
+
+/* ---------- status bar ---------- */
+
+.statusbar {
+  display: flex;
+  align-items: center;
+  gap: 1.6em;
+  padding: 0 1.4em;
+  height: 2.4em;
+  background: var(--ij-chrome);
+  border-top: 1px solid var(--ij-border);
+  color: var(--ij-muted);
+  font-family: 'JetBrains Sans', system-ui, sans-serif;
+  font-size: 0.8em;
+}
+
+.sep {
+  color: var(--ij-dim);
+  margin: 0 0.3em;
+}
+
+.spacer {
+  flex: 1;
+}
+
+.conn {
+  color: var(--t-red);
+}
+
+.conn.ok {
+  color: var(--t-green);
+}
+
+.staff {
+  display: flex;
+  gap: 0.4em;
+}
+
+.staff button {
+  font: inherit;
+  color: var(--ij-muted);
+  background: transparent;
+  border: 1px solid var(--ij-border);
+  border-radius: 5px;
+  padding: 0.15em 0.7em;
+  cursor: pointer;
+}
+
+.staff button:hover {
+  color: #fff;
+  border-color: var(--ij-muted);
 }

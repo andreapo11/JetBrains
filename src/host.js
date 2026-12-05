@@ -12,23 +12,36 @@ const joinUrl =
   new URLSearchParams(location.search).get('join') ?? `${location.origin}/play.html`;
 const isLocal = /^(localhost|127\.|\[::1\]|0\.0\.0\.0)/.test(new URL(joinUrl).hostname);
 
-QRCode.toCanvas($('qr'), joinUrl, { width: 380, margin: 2 });
+// Drawn large and scaled down by CSS, so it stays sharp on big screens.
+QRCode.toCanvas($('qr'), joinUrl, { width: 640, margin: 1 });
+QRCode.toCanvas($('qr-small'), joinUrl, { width: 240, margin: 1 });
 $('join-url').textContent = joinUrl;
 $('warn').hidden = !isLocal;
 
 // ---------- connection ----------
 const socket = io();
+const setOnline = (online) => {
+  $('offline').hidden = online;
+  $('online').hidden = !online;
+};
 socket.on('connect', () => {
-  $('offline').hidden = true;
+  setOnline(true);
   socket.emit('booth:hello');
 });
-socket.on('disconnect', () => ($('offline').hidden = false));
+socket.on('disconnect', () => setOnline(false));
 
 $('start').onclick = () =>
   socket.emit('booth:start', (res) => ($('start-error').textContent = res.ok ? '' : res.error));
 $('skip').onclick = () => socket.emit('booth:skip');
 $('reset').onclick = () => confirm('Stop this game and go back to the lobby?') && socket.emit('booth:reset');
 $('new-game').onclick = () => socket.emit('booth:reset');
+
+// Like a terminal: Enter runs the command at the prompt (start / new game).
+document.addEventListener('keydown', (e) => {
+  if (e.key !== 'Enter' || e.repeat) return;
+  if (state?.status === 'lobby' && !$('start').disabled) $('start').click();
+  if (state?.status === 'ended') $('new-game').click();
+});
 
 // ---------- rendering ----------
 let state = null;
@@ -43,6 +56,7 @@ socket.on('state', (s) => {
   $('game-view').hidden = s.status !== 'playing';
   $('result-view').hidden = s.status !== 'ended';
   $('staff').hidden = s.status !== 'playing';
+  $('crumb-view').textContent = { lobby: 'lobby', playing: 'game', ended: 'result' }[s.status];
   if (s.status === 'lobby') renderLobby(s);
   if (s.status === 'playing') renderGame(s);
   if (s.status === 'ended') renderResult(s);
@@ -55,8 +69,8 @@ const nameItem = (p, extraClass, players = []) => {
     li.classList.add('caught');
     const by = document.createElement('span');
     by.className = 'caught-by';
-    by.textContent = `🎯 caught by ${players.find((x) => x.id === p.caughtBy)?.name ?? 'a seeker'}`;
-    li.append(' ', by);
+    by.textContent = `← caught by ${players.find((x) => x.id === p.caughtBy)?.name ?? 'a seeker'}`;
+    li.append(by);
   }
   if (extraClass) li.classList.add(extraClass);
   if (!p.connected) li.classList.add('offline-player');
@@ -74,11 +88,11 @@ function renderLobby({ players, minPlayers, maxPlayers, requireMotion }) {
   const notReady = n - ready;
   $('status').textContent =
     n === 0
-      ? 'Nobody here yet. Scan the QR code to join!'
+      ? 'waiting… nobody here yet. Scan the QR code to join!'
       : missing > 0
-        ? `Waiting for ${missing} more ready player${missing === 1 ? '' : 's'} (at least ${minPlayers} needed)`
-        : `${ready} players ready. Press Start!` +
-          (notReady ? ` (${notReady} without motion check will join the next game)` : '');
+        ? `waiting for ${missing} more ready player${missing === 1 ? '' : 's'} (min ${minPlayers})`
+        : `✓ ${ready} players ready. Start the game!` +
+          (notReady ? ` (${notReady} without motion check will play next time)` : '');
   $('status').classList.toggle('ready', missing <= 0);
   $('start').disabled = missing > 0;
   $('motion-note').hidden = !requireMotion;
@@ -99,13 +113,13 @@ const PHASE_TEXT = {
 };
 
 function renderGame({ round, rounds, phase, players }) {
-  $('round').textContent = `Round ${round} of ${rounds}`;
+  $('round').textContent = `round ${round}/${rounds}`;
   $('phase-name').textContent = PHASE_TEXT[phase].name;
   $('phase-desc').textContent = PHASE_TEXT[phase].desc;
-  $('phase-box').className = `phase panel ${phase}`;
+  $('phase-box').className = `block phase ${phase}`;
   const hiders = players.filter((p) => p.role === 'hider');
   const free = hiders.filter((p) => !p.caught && !p.disqualified).length;
-  $('hiders-count').textContent = `${free} of ${hiders.length} still hidden`;
+  $('hiders-count').textContent = `${free}/${hiders.length} hidden`;
   $('hiders').replaceChildren(...hiders.map((p) => nameItem(p, null, players)));
   $('seekers').replaceChildren(...players.filter((p) => p.role === 'seeker').map((p) => nameItem(p, null, players)));
   tick();
@@ -113,14 +127,14 @@ function renderGame({ round, rounds, phase, players }) {
 
 function renderResult({ winner, endReason, players }) {
   const hidersWon = winner === 'hiders';
-  $('winner').textContent = hidersWon ? 'Hiders win!' : 'Seekers win!';
+  $('winner').textContent = hidersWon ? 'HIDERS WIN' : 'SEEKERS WIN';
   $('winner').className = `winner ${hidersWon ? 'hider' : 'seeker'}`;
   $('result-desc').textContent = END_REASON[endReason] ?? '';
   const catches = players.filter((p) => p.caught);
   $('catches').replaceChildren(
     ...catches.map((p) => {
       const li = document.createElement('li');
-      li.textContent = `🎯 ${players.find((x) => x.id === p.caughtBy)?.name ?? 'A seeker'} caught ${p.name}`;
+      li.textContent = `✓ ${players.find((x) => x.id === p.caughtBy)?.name ?? 'A seeker'} caught ${p.name}`;
       return li;
     }),
   );
@@ -163,14 +177,14 @@ function announceDisqualified(s) {
     const was = before.get(p.id);
     if (!was) continue;
     if (p.caught && !was.caught) {
-      news.push({ kind: 'catch', text: `🎯 ${s.players.find((x) => x.id === p.caughtBy)?.name ?? 'A seeker'} caught ${p.name}!` });
+      news.push({ kind: 'catch', text: `${s.players.find((x) => x.id === p.caughtBy)?.name ?? 'A seeker'} caught ${p.name}!` });
     } else if (p.disqualified && !was.disqualified) {
-      news.push({ kind: 'bad', text: `❌ ${p.name} is disqualified: moved while they had to stand still!` });
+      news.push({ kind: 'bad', text: `${p.name} is disqualified: moved while they had to stand still` });
     }
   }
   if (!news.length) return;
   $('toast').textContent = news.map((n) => n.text).join('  ');
-  $('toast').className = `toast ${news.at(-1).kind}`;
+  $('toast').className = `block notice ${news.at(-1).kind}`;
   $('toast').hidden = false;
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => ($('toast').hidden = true), 6000);
