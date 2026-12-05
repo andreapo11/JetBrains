@@ -387,3 +387,32 @@ button:disabled {
   margin: 0;
   animation: pop 0.4s ease-out;
 }
+
+/* ---------- catching ---------- */
+
+.team li.caught {
+  opacity: 0.5;
+}
+
+.caught-by {
+  font-size: 0.7em;
+  color: var(--seeker);
+}
+
+.team-count {
+  margin: -8px 0 12px;
+  font-size: 1.1rem;
+}
+
+.toast.catch {
+  background: var(--seeker);
+}
+
+.catches {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 12px;
+  font-size: 1.3rem;
+  display: grid;
+  gap: 4px;
+}

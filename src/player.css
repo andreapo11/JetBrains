@@ -649,3 +649,90 @@ body.in-game .motion-status {
     transform: translateY(-20px);
   }
 }
+
+/* ---------- catching ---------- */
+
+.toast.catch {
+  background: var(--seeker);
+  color: #fff;
+}
+
+.hider-btn {
+  width: 100%;
+  background: var(--hider);
+  color: #fff;
+}
+
+#code-box {
+  text-align: center;
+}
+
+#code-qr {
+  border-radius: 12px;
+}
+
+.big-code {
+  font-size: 2.6rem;
+  letter-spacing: 0.3em;
+  margin: 8px 0 0;
+}
+
+.catcher {
+  box-shadow: inset 0 0 0 3px var(--seeker);
+}
+
+.catcher-title {
+  font-weight: 700;
+  margin: 0 0 10px;
+}
+
+.catcher #scan {
+  width: 100%;
+}
+
+#reader {
+  border-radius: 12px;
+  overflow: hidden;
+  margin-bottom: 10px;
+}
+
+.code-form {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.code-form input {
+  flex: 1;
+  text-transform: uppercase;
+  font-family: 'JetBrains Mono', monospace;
+  letter-spacing: 0.2em;
+}
+
+.catch-msg {
+  margin: 10px 0 0;
+  font-weight: 600;
+}
+
+.catch-msg.good {
+  color: #21d789;
+}
+
+.catch-msg.bad {
+  color: #ff4d4d;
+}
+
+.caught-overlay {
+  background: rgba(8, 124, 250, 0.96);
+  color: #fff;
+}
+
+.caught-overlay .muted {
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.code-form input::placeholder {
+  text-transform: none;
+  letter-spacing: normal;
+  font-family: 'JetBrains Sans', system-ui, sans-serif;
+}

@@ -63,6 +63,9 @@ io.on('connection', (socket) => {
   // The phone tells us whether its motion check works (required to play).
   socket.on('motion:ready', (ready) => game.setMotionReady(socketPlayers.get(socket.id), ready));
 
+  // A seeker scanned or typed a hider's code.
+  socket.on('catch', (code, ack) => reply(ack, game.catch(socketPlayers.get(socket.id), code)));
+
   // The phone's motion sensor detected walking while the player had to stay still.
   socket.on('motion:walking', (ack) => reply(ack, game.reportMovement(socketPlayers.get(socket.id))));
 

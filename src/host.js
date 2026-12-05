@@ -48,9 +48,16 @@ socket.on('state', (s) => {
   if (s.status === 'ended') renderResult(s);
 });
 
-const nameItem = (p, extraClass) => {
+const nameItem = (p, extraClass, players = []) => {
   const li = document.createElement('li');
   li.textContent = p.name; // textContent: nicknames are never treated as HTML
+  if (p.caught) {
+    li.classList.add('caught');
+    const by = document.createElement('span');
+    by.className = 'caught-by';
+    by.textContent = `🎯 caught by ${players.find((x) => x.id === p.caughtBy)?.name ?? 'a seeker'}`;
+    li.append(' ', by);
+  }
   if (extraClass) li.classList.add(extraClass);
   if (!p.connected) li.classList.add('offline-player');
   if (p.disqualified) li.classList.add('disqualified');
@@ -96,8 +103,11 @@ function renderGame({ round, rounds, phase, players }) {
   $('phase-name').textContent = PHASE_TEXT[phase].name;
   $('phase-desc').textContent = PHASE_TEXT[phase].desc;
   $('phase-box').className = `phase panel ${phase}`;
-  $('hiders').replaceChildren(...players.filter((p) => p.role === 'hider').map((p) => nameItem(p)));
-  $('seekers').replaceChildren(...players.filter((p) => p.role === 'seeker').map((p) => nameItem(p)));
+  const hiders = players.filter((p) => p.role === 'hider');
+  const free = hiders.filter((p) => !p.caught && !p.disqualified).length;
+  $('hiders-count').textContent = `${free} of ${hiders.length} still hidden`;
+  $('hiders').replaceChildren(...hiders.map((p) => nameItem(p, null, players)));
+  $('seekers').replaceChildren(...players.filter((p) => p.role === 'seeker').map((p) => nameItem(p, null, players)));
   renderLeaderboard($('leaderboard'), players);
   tick();
 }
@@ -130,15 +140,27 @@ function renderLeaderboard(list, players) {
   );
 }
 
-function renderResult({ winner, players }) {
+function renderResult({ winner, endReason, players }) {
   renderLeaderboard($('final-leaderboard'), players);
   const hidersWon = winner === 'hiders';
   $('winner').textContent = hidersWon ? 'Hiders win!' : 'Seekers win!';
   $('winner').className = `winner ${hidersWon ? 'hider' : 'seeker'}`;
-  $('result-desc').textContent = hidersWon
-    ? 'Time is up and the hiders stayed hidden.'
-    : 'Every hider was caught.';
+  $('result-desc').textContent = END_REASON[endReason] ?? '';
+  const catches = players.filter((p) => p.caught);
+  $('catches').replaceChildren(
+    ...catches.map((p) => {
+      const li = document.createElement('li');
+      li.textContent = `🎯 ${players.find((x) => x.id === p.caughtBy)?.name ?? 'A seeker'} caught ${p.name}`;
+      return li;
+    }),
+  );
 }
+
+const END_REASON = {
+  'all-caught': 'Every hider was caught!',
+  time: 'Time is up, and the hiders stayed hidden.',
+  'seekers-out': 'All seekers were disqualified.',
+};
 
 // Countdown runs locally between updates, corrected by the server's clock.
 function tick() {
@@ -155,14 +177,30 @@ setInterval(tick, 250);
 
 // ---------- disqualification notice ----------
 
-let knownDisqualified = new Set();
+let known = new Map(); // what we knew about each player in the previous update
 let toastTimer = null;
+
+/** Big notice at the top of the booth for catches and disqualifications. */
 function announceDisqualified(s) {
-  const now = new Set(s.players.filter((p) => p.disqualified).map((p) => p.id));
-  const fresh = s.players.filter((p) => p.disqualified && !knownDisqualified.has(p.id));
-  knownDisqualified = now;
-  if (!fresh.length || s.status !== 'playing') return;
-  $('toast').textContent = `❌ ${fresh.map((p) => p.name).join(', ')} ${fresh.length === 1 ? 'is' : 'are'} disqualified: moved while they had to stand still!`;
+  const before = known;
+  known = new Map(s.players.map((p) => [p.id, { caught: p.caught, disqualified: p.disqualified }]));
+  if (s.status !== 'playing') {
+    $('toast').hidden = true; // old news doesn't belong on the result screen
+    return;
+  }
+  const news = [];
+  for (const p of s.players) {
+    const was = before.get(p.id);
+    if (!was) continue;
+    if (p.caught && !was.caught) {
+      news.push({ kind: 'catch', text: `🎯 ${s.players.find((x) => x.id === p.caughtBy)?.name ?? 'A seeker'} caught ${p.name}!` });
+    } else if (p.disqualified && !was.disqualified) {
+      news.push({ kind: 'bad', text: `❌ ${p.name} is disqualified: moved while they had to stand still!` });
+    }
+  }
+  if (!news.length) return;
+  $('toast').textContent = news.map((n) => n.text).join('  ');
+  $('toast').className = `toast ${news.at(-1).kind}`;
   $('toast').hidden = false;
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => ($('toast').hidden = true), 6000);

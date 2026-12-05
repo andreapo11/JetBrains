@@ -2,6 +2,8 @@
 //
 //   lobby ──start──▶ playing (round 1 HIDE → SEEK → round 2 HIDE → … → round N SEEK) ──▶ ended ──reset──▶ lobby
 import { config } from './config.js';
+
+const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // no look-alikes like O/0, I/1
 import { shuffle, newQuizState, nextQuestion, questionView } from './quiz.js';
 
 export class Game {
@@ -58,6 +60,9 @@ export class Game {
       warnings: 0,
       warnedAt: 0,
       disqualified: false,
+      caught: false,
+      caughtBy: null, // id of the seeker who caught this hider
+      catchCode: null, // hiders only: what a seeker scans to catch them
       quiz: newQuizState(),
     });
     this.onChange();
@@ -110,10 +115,25 @@ export class Game {
       p.score = 0;
       p.warnings = 0;
       p.disqualified = false;
+      p.caught = false;
+      p.caughtBy = null;
+      p.catchCode = null;
       p.quiz = newQuizState();
     });
 
+    // Every hider gets a unique code to show when found.
+    const used = new Set();
+    for (const p of players.filter((x) => x.role === 'hider')) {
+      let code;
+      do {
+        code = Array.from({ length: 4 }, () => CODE_ALPHABET[Math.floor(Math.random() * CODE_ALPHABET.length)]).join('');
+      } while (used.has(code));
+      used.add(code);
+      p.catchCode = code;
+    }
+
     this.status = 'playing';
+    this.endReason = null;
     this.round = 1;
     this.#enterPhase('hide');
     return { ok: true };
@@ -136,6 +156,9 @@ export class Game {
       p.releaseAt = null;
       p.warnings = 0;
       p.disqualified = false;
+      p.caught = false;
+      p.caughtBy = null;
+      p.catchCode = null;
       p.quiz = newQuizState();
     }
     this.#toLobby();
@@ -149,6 +172,7 @@ export class Game {
     this.phase = null;
     this.phaseEndsAt = null;
     this.winner = null;
+    this.endReason = null;
   }
 
   #enterPhase(phase) {
@@ -164,15 +188,19 @@ export class Game {
 
   #advance() {
     if (this.phase === 'hide') return this.#enterPhase('seek');
-    if (this.round >= config.rounds) return this.#end('hiders'); // time is up: hiders survived
+    if (this.round >= config.rounds) return this.#end('hiders', 'time'); // time is up: hiders survived
     this.round++;
     this.#enterPhase('hide');
   }
 
-  #end(winner) {
+  #end(winner, reason) {
     clearTimeout(this.timer);
     this.status = 'ended';
     this.winner = winner;
+    this.endReason = reason;
+    if (reason === 'time') {
+      for (const p of this.players.values()) if (this.#isFreeHider(p)) p.score += config.pointsForSurviving;
+    }
     this.phase = null;
     this.phaseEndsAt = null;
     for (const p of this.players.values()) {
@@ -186,7 +214,7 @@ export class Game {
 
   /** Seekers answer while hiders hide; hiders answer while seekers seek. */
   canAnswer(p) {
-    if (this.status !== 'playing' || p.disqualified) return false;
+    if (this.status !== 'playing' || p.disqualified || p.caught) return false;
     return (this.phase === 'hide' && p.role === 'seeker') || (this.phase === 'seek' && p.role === 'hider');
   }
 
@@ -267,8 +295,57 @@ export class Game {
 
     p.disqualified = true;
     p.quiz.current = null;
-    this.onChange();
+    if (!this.#checkWin()) this.onChange();
     return { action: 'disqualified' };
+  }
+
+  // ---------- catching ----------
+
+  #isFreeHider(p) {
+    return p.role === 'hider' && !p.caught && !p.disqualified;
+  }
+
+  /** Seekers may catch whenever they may move: during SEEK, or after their early release in HIDE. */
+  canCatch(p) {
+    if (this.status !== 'playing' || p.role !== 'seeker' || p.disqualified) return false;
+    if (this.phase === 'seek') return true;
+    return !!(p.releaseAt && Date.now() >= p.releaseAt);
+  }
+
+  /** A seeker scanned (or typed) a hider's code. */
+  catch(seekerId, rawCode) {
+    const seeker = this.players.get(seekerId);
+    const code = String(rawCode ?? '').trim().toUpperCase();
+    if (this.status !== 'playing') return { ok: false, error: 'The game isn’t running.' };
+    if (!seeker || seeker.role !== 'seeker') return { ok: false, error: 'Only seekers can catch.' };
+    if (seeker.disqualified) return { ok: false, error: 'You’re disqualified.' };
+    if (!this.canCatch(seeker)) return { ok: false, error: 'You can’t catch yet. Wait until you’re allowed to move.' };
+    const hider = [...this.players.values()].find((p) => p.catchCode && p.catchCode === code);
+    if (!hider) return { ok: false, error: 'That code doesn’t belong to any hider. Check it and try again.' };
+    if (hider.caught) return { ok: false, error: `${hider.name} was already caught.` };
+    if (hider.disqualified) return { ok: false, error: `${hider.name} is already out (disqualified).` };
+
+    hider.caught = true;
+    hider.caughtBy = seeker.id;
+    hider.quiz.current = null;
+    seeker.score += config.pointsPerCatch;
+    if (!this.#checkWin()) this.onChange();
+    return { ok: true, name: hider.name, points: config.pointsPerCatch };
+  }
+
+  /** Ends the game early if one team has nobody left. Returns true if it ended. */
+  #checkWin() {
+    if (this.status !== 'playing') return false;
+    const all = [...this.players.values()];
+    if (!all.some((p) => this.#isFreeHider(p))) {
+      this.#end('seekers', 'all-caught');
+      return true;
+    }
+    if (!all.some((p) => p.role === 'seeker' && !p.disqualified)) {
+      this.#end('hiders', 'seekers-out');
+      return true;
+    }
+    return false;
   }
 
   // ---------- what the screens get ----------
@@ -282,13 +359,14 @@ export class Game {
       phaseEndsAt: this.phaseEndsAt,
       serverNow: Date.now(), // lets screens correct for clock differences
       winner: this.winner,
+      endReason: this.endReason,
       minPlayers: config.minPlayers,
       maxPlayers: config.maxPlayers,
       requireMotion: config.requireMotion,
       players: [...this.players.values()]
         .sort((a, b) => a.joinedAt - b.joinedAt)
         // releaseAt: when a waiting player who answered correctly may start moving early.
-        .map(({ id, name, connected, role, score, releaseAt, motionReady, disqualified }) => ({
+        .map(({ id, name, connected, role, score, releaseAt, motionReady, disqualified, caught, caughtBy }) => ({
           id,
           name,
           connected,
@@ -297,6 +375,8 @@ export class Game {
           releaseAt,
           ready: motionReady || !config.requireMotion,
           disqualified,
+          caught,
+          caughtBy,
         })),
     };
   }
@@ -317,6 +397,9 @@ export class Game {
         releaseAt: p.releaseAt,
         warnings: p.warnings,
         disqualified: p.disqualified,
+        caught: p.caught,
+        caughtBy: p.caughtBy,
+        catchCode: p.catchCode,
       },
       phaseStartedAt: this.phaseStartedAt,
       phaseStartGraceSeconds: config.phaseStartGraceSeconds,

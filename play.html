@@ -66,6 +66,17 @@
           <button type="button" class="primary motion-enable" id="motion-enable" hidden>📱 Tap to turn on the motion check</button>
         </div>
 
+        <!-- Hider: show my code when a seeker finds me -->
+        <div class="panel my-code" id="my-code" hidden>
+          <button type="button" class="hider-btn" id="show-code">🙈 Found by a seeker? Show my code</button>
+          <div id="code-box" hidden>
+            <p>Let the seeker scan this code:</p>
+            <canvas id="code-qr"></canvas>
+            <p class="mono big-code" id="code-text"></p>
+            <button type="button" class="link" id="hide-code">Hide my code</button>
+          </div>
+        </div>
+
         <!-- Quiz: one question per waiting turn -->
         <div class="panel quiz" id="quiz" hidden>
           <div class="quiz-head">
@@ -89,6 +100,18 @@
             <span class="mono release-timer" id="release-timer"></span>
           </div>
         </div>
+
+        <!-- Seeker: catch a hider -->
+        <div class="panel catcher" id="catcher" hidden>
+          <p class="catcher-title">🔎 Found a hider? Scan the code on their phone!</p>
+          <div id="reader"></div>
+          <button type="button" class="primary" id="scan">📷 Scan hider</button>
+          <form id="code-form" class="code-form">
+            <input id="code-input" maxlength="4" placeholder="or type the code" autocapitalize="characters" autocomplete="off" />
+            <button type="submit">Catch</button>
+          </form>
+          <p class="catch-msg" id="catch-msg"></p>
+        </div>
       </section>
 
       <!-- Game over -->
@@ -96,6 +119,7 @@
         <div class="panel">
           <p class="muted">Game over</p>
           <p class="winner" id="winner"></p>
+          <p class="muted" id="end-reason"></p>
           <p class="big" id="my-result"></p>
           <p id="my-score"></p>
           <p>Students get all JetBrains IDEs <strong>for free</strong>.</p>
@@ -137,6 +161,16 @@
         <h2>Don't move!</h2>
         <p>You have to stand still until your timer says you can go.</p>
         <p><strong>If you move again, you'll be disqualified.</strong></p>
+      </div>
+    </div>
+
+    <!-- Caught -->
+    <div class="overlay caught-overlay" id="caught-overlay" hidden>
+      <div class="overlay-box">
+        <p class="overlay-icon">🎯</p>
+        <h2>You were caught!</h2>
+        <p id="caught-by"></p>
+        <p class="muted">Watch the booth screen to see who wins.</p>
       </div>
     </div>
 

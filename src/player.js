@@ -1,5 +1,7 @@
 import { io } from 'socket.io-client';
 import { createStepDetector } from './step-detector.js';
+import QRCode from 'qrcode';
+import { Html5Qrcode } from 'html5-qrcode';
 import './theme.css';
 import './player.css';
 
@@ -110,14 +112,19 @@ function announceOthers(s) {
     return;
   }
   const before = known;
-  known = new Map(s.players.map((p) => [p.id, { releaseAt: p.releaseAt, disqualified: p.disqualified }]));
+  known = new Map(s.players.map((p) => [p.id, { releaseAt: p.releaseAt, disqualified: p.disqualified, caught: p.caught }]));
   if (!before) return; // first update (e.g. after a reload): nothing is "news"
 
   for (const p of s.players) {
     const was = before.get(p.id);
     if (p.id === playerId || !was) continue;
     const who = `${p.name} (${TEAM[p.role] ?? 'player'})`;
-    if (p.disqualified && !was.disqualified) {
+    if (p.caught && !was.caught) {
+      if (p.caughtBy !== playerId) {
+        const catcher = s.players.find((x) => x.id === p.caughtBy)?.name ?? 'A seeker';
+        showToast(`🎯 ${catcher} caught ${p.name}!`, 'catch');
+      }
+    } else if (p.disqualified && !was.disqualified) {
       showToast(`❌ ${who} is disqualified: moved while they had to stand still!`, 'bad');
     } else if (p.releaseAt && !was.releaseAt) {
       showToast(`⚡ ${who} answered correctly and can move ${s.earlyReleaseSeconds} s early!`, 'good');
@@ -208,8 +215,15 @@ function renderGame() {
   $('phase-name').textContent = phase === 'hide' ? 'HIDE' : 'SEEK';
   $('instruction').textContent = INSTRUCTION[role][phase];
   renderQuiz();
+  renderCatching();
   tick();
 }
+
+const END_REASON = {
+  'all-caught': 'Every hider was caught.',
+  time: 'Time is up, and the hiders stayed hidden.',
+  'seekers-out': 'All seekers were disqualified.',
+};
 
 function renderResult() {
   const hidersWon = state.winner === 'hiders';
@@ -217,6 +231,7 @@ function renderResult() {
   $('winner').textContent = hidersWon ? 'Hiders win!' : 'Seekers win!';
   $('winner').className = `winner ${hidersWon ? 'hider' : 'seeker'}`;
   $('my-result').textContent = iWon ? 'Your team won! 🏆' : 'Good game! 👏';
+  $('end-reason').textContent = END_REASON[state.endReason] ?? '';
   $('my-score').textContent = `You scored ${state.me.score} points.`;
 }
 
@@ -372,6 +387,11 @@ function renderMotionOverlays() {
   const me = state?.me;
   const playing = state?.status === 'playing' && mode === 'joined';
   $('dq-overlay').hidden = !(playing && me?.disqualified);
+  $('caught-overlay').hidden = !(playing && me?.caught);
+  if (me?.caught) {
+    const catcher = state.players.find((p) => p.id === me.caughtBy)?.name ?? 'a seeker';
+    $('caught-by').textContent = `${catcher} found you.`;
+  }
 
   // A new warning: show it for 3 seconds, then let the player get back to the game.
   const warnings = me?.warnings ?? 0;
@@ -426,5 +446,98 @@ function renderMotionCard() {
 $('motion-allow').addEventListener('click', requestMotionPermission);
 
 setInterval(updateMotionStatus, 250);
+
+// ---------- catching ----------
+
+/** Seekers may catch whenever they may move: during SEEK, or after their early "GO!" in HIDE. */
+function canCatchNow() {
+  const me = state?.me;
+  if (state?.status !== 'playing' || me?.role !== 'seeker' || me.disqualified) return false;
+  if (state.phase === 'seek') return true;
+  return !!(me.releaseAt && Date.now() + clockOffset >= me.releaseAt);
+}
+
+let drawnCode = null;
+function renderCatching() {
+  const me = state?.me;
+  const playing = state?.status === 'playing' && mode === 'joined';
+
+  // Hider: their own code, to show when found.
+  const showMyCode = playing && me?.role === 'hider' && !me.caught && !me.disqualified && !!me.catchCode;
+  $('my-code').hidden = !showMyCode;
+  if (showMyCode && drawnCode !== me.catchCode) {
+    drawnCode = me.catchCode;
+    $('code-text').textContent = me.catchCode;
+    QRCode.toCanvas($('code-qr'), me.catchCode, { width: 220, margin: 2 });
+  }
+
+  // Seeker: scanner + manual code entry, only while allowed to move.
+  const catching = playing && canCatchNow();
+  if ($('catcher').hidden === catching) {
+    $('catcher').hidden = !catching;
+    if (catching) navigator.vibrate?.(200);
+    else stopScanner();
+  }
+}
+setInterval(renderCatching, 500); // the early "GO!" happens between server updates
+
+$('show-code').addEventListener('click', () => {
+  $('code-box').hidden = false;
+  $('show-code').hidden = true;
+  $('my-code').scrollIntoView({ behavior: 'smooth', block: 'start' });
+});
+$('hide-code').addEventListener('click', () => {
+  $('code-box').hidden = true;
+  $('show-code').hidden = false;
+});
+
+function tryCatch(code) {
+  const msg = $('catch-msg');
+  socket.emit('catch', code, (res) => {
+    msg.className = `catch-msg ${res.ok ? 'good' : 'bad'}`;
+    msg.textContent = res.ok ? `🎯 You caught ${res.name}! +${res.points} points` : res.error;
+    navigator.vibrate?.(res.ok ? [100, 50, 100, 50, 300] : [60, 60, 60]);
+  });
+}
+
+let scanner = null;
+async function stopScanner() {
+  const s = scanner;
+  scanner = null;
+  $('scan').textContent = '📷 Scan hider';
+  if (!s) return;
+  try {
+    await s.stop();
+    s.clear();
+  } catch {
+    /* already stopped */
+  }
+}
+
+$('scan').addEventListener('click', async () => {
+  if (scanner) return stopScanner();
+  $('catch-msg').textContent = '';
+  scanner = new Html5Qrcode('reader');
+  $('scan').textContent = 'Stop scanning';
+  try {
+    await scanner.start({ facingMode: 'environment' }, { fps: 10, qrbox: 220 }, (text) => {
+      stopScanner();
+      tryCatch(text);
+    });
+  } catch (err) {
+    scanner = null;
+    $('scan').textContent = '📷 Scan hider';
+    $('catch-msg').className = 'catch-msg bad';
+    $('catch-msg').textContent = 'Can’t open the camera. Allow camera access, or type the code instead.';
+  }
+});
+
+$('code-form').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const code = $('code-input').value.trim();
+  if (!code) return;
+  tryCatch(code);
+  $('code-input').value = '';
+});
 
 render();

@@ -263,7 +263,18 @@ Rule change: seekers now **"freeze where you are"** during HIDE, not "wait at th
 
 ---
 
-## Stage 6: Catching and win conditions (1 h)
+## Stage 6: Catching and win conditions ✅ done (2026-12-05)
+
+> **As built:**
+> - Hiders: "🙈 Found by a seeker? Show my code" (QR + 4-letter code), placed above the question.
+> - Seekers: "📷 Scan hider" (camera) or type the code. Only while allowed to move: during SEEK, or after their early "GO!" in HIDE.
+> - A catch takes the hider out: blue "You were caught" screen, notice on every phone and on the booth, +50 for the seeker.
+> - Disqualified hider = out; disqualified seeker can't catch.
+> - Seekers win when no free hider is left. Hiders win if all seekers are disqualified, or when time runs out (+50 per surviving hider).
+> - Result screens show the reason and the list of catches.
+> - Tested: 13 rule tests, plus Chrome with a fake camera showing a hider's QR (real scan), typed codes and both result screens.
+
+### Original plan (1 h)
 
 **Goal:** seekers catch hiders by QR scan, and the game ends with a winner.
 
