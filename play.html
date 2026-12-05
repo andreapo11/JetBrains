@@ -2,184 +2,227 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/webstorm-icon-logo.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#0c0c10" />
+    <link rel="icon" type="image/svg+xml" href="/jetbrains-simple.svg" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#f5f4f2" />
     <title>JetBrains Hide &amp; Seek</title>
   </head>
   <body>
-    <main class="welcome">
-      <p class="eyebrow muted">JetBrains</p>
-      <h1 class="title">Hide <span class="gradient-text">&amp;</span> Seek</h1>
+    <header class="bar">
+      <img class="logo" src="/jetbrains-simple.svg" alt="JetBrains" />
+      <span class="bar-title">Hide &amp; Seek</span>
+      <!-- During a game: my team -->
+      <span class="bar-game" id="bar-game" hidden>
+        <span class="chip role-chip" id="role-chip"></span>
+      </span>
+    </header>
 
-      <!-- Before joining -->
-      <section id="join-view">
-        <p class="intro">A 10-minute game you play right here at the fair, on your phone.</p>
-        <form id="join-form" class="panel join-form">
-          <label for="name">Pick a nickname</label>
-          <input id="name" maxlength="16" autocomplete="off" autocapitalize="words" placeholder="e.g. KotlinKid" required />
-          <button type="submit" class="primary" id="join-btn">Join the game</button>
+    <main class="app">
+      <!-- ============ JOIN ============ -->
+      <section class="screen" id="join-view">
+        <img class="kodee hero-kodee" src="/kodee/kodee-welcoming.png" alt="" />
+        <h1 class="headline">Hide &amp; Seek</h1>
+        <p class="sub">A 10-minute game around the JetBrains booth.</p>
+        <form id="join-form" class="join-form">
+          <div class="ring">
+            <input
+              id="name"
+              maxlength="16"
+              autocomplete="off"
+              autocapitalize="words"
+              placeholder="Your nickname"
+              aria-label="Your nickname"
+              required
+            />
+          </div>
+          <button type="submit" class="pill" id="join-btn">
+            Join the game
+          </button>
           <p class="error" id="join-error" role="alert"></p>
-          <p class="muted small">📱 When it's not your turn to move, your phone's motion sensor checks that you stand still.</p>
         </form>
+        <p class="note">
+          Your phone's motion sensor checks that you stand still when you have
+          to.
+        </p>
+
+        <details class="rules" id="rules">
+          <summary id="rules-title">How to play</summary>
+          <ol>
+            <li><b>Two teams.</b> Half of the players hide, half seek.</li>
+            <li>
+              <b>Move or freeze.</b> Each phase one team moves and the other
+              stands still. Your phone checks, so no sneaking.
+            </li>
+            <li>
+              <b>Answer to move early.</b> While you stand still, answer a
+              JetBrains question. Get it right and you can move 10 s early.
+            </li>
+            <li>
+              <b>Catch them.</b> Found a hider? Scan the QR code on their phone.
+            </li>
+          </ol>
+        </details>
       </section>
 
-      <!-- After joining -->
-      <section id="lobby-view" hidden>
-        <div class="panel joined">
-          <p class="big">You're in, <strong id="my-name"></strong>! 🎉</p>
-          <div class="motion-card" id="motion-card">
-            <p id="motion-card-text"></p>
-            <button type="button" class="primary" id="motion-allow" hidden>📱 Allow motion access</button>
-          </div>
-          <p id="waiting" class="muted"></p>
-          <ul class="players" id="players"></ul>
-          <p class="muted small">Keep this page open. The game starts from the booth screen.</p>
-          <button type="button" class="link" id="rename">Change nickname</button>
+      <!-- ============ LOBBY ============ -->
+      <section class="screen" id="lobby-view" hidden>
+        <figure class="me-figure">
+          <img
+            class="kodee hero-kodee float"
+            id="lobby-kodee"
+            alt="Your Kodee"
+          />
+          <figcaption class="tag" id="my-name"></figcaption>
+        </figure>
+        <h1 class="title">You're in!</h1>
+        <p class="sub" id="waiting"></p>
+
+        <div class="motion-card" id="motion-card">
+          <p id="motion-card-text"></p>
+          <button type="button" class="pill" id="motion-allow" hidden>
+            Allow motion access
+          </button>
         </div>
+
+        <ul class="people" id="players"></ul>
+        <p class="note">
+          Keep this page open. The game starts from the booth screen.
+        </p>
+        <button type="button" class="link" id="rename">Change nickname</button>
       </section>
 
-      <!-- Arrived while a game is running -->
-      <section id="spectator-view" hidden>
-        <div class="panel">
-          <p class="big">A game is in progress ⏳</p>
-          <p class="muted">You'll join the next game automatically. Keep this page open!</p>
-          <p class="left-out" id="left-out" hidden>The game started without you because your motion check wasn't on. Turn it on when you rejoin the lobby.</p>
-        </div>
+      <!-- ============ WAITING FOR THE NEXT GAME ============ -->
+      <section class="screen" id="spectator-view" hidden>
+        <img
+          class="kodee hero-kodee float"
+          src="/kodee/kodee-lost.png"
+          alt=""
+        />
+        <h1 class="title">A game is on</h1>
+        <p class="sub">
+          You'll join the next one automatically. Keep this page open.
+        </p>
+        <p class="left-out" id="left-out" hidden>
+          The game started without you because your motion check wasn't on. Turn
+          it on when the lobby opens.
+        </p>
       </section>
 
-      <!-- Game running -->
-      <section id="game-view" hidden>
-        <div class="role-card" id="role-card">
-          <p class="role-label">You are a</p>
-          <p class="role-name" id="role-name"></p>
-          <p class="role-goal" id="role-goal"></p>
-        </div>
-        <div class="panel phase" id="phase-box">
-          <div class="phase-head">
-            <span class="muted" id="round"></span>
-            <span class="timer mono" id="timer">0:00</span>
-          </div>
-          <p class="phase-name" id="phase-name"></p>
-          <p class="instruction" id="instruction"></p>
-          <p class="motion-status" id="motion-status"></p>
-          <button type="button" class="primary motion-enable" id="motion-enable" hidden>📱 Tap to turn on the motion check</button>
-        </div>
-
-        <!-- Hider: show my code when a seeker finds me -->
-        <div class="panel my-code" id="my-code" hidden>
-          <button type="button" class="hider-btn" id="show-code">🙈 Found by a seeker? Show my code</button>
-          <div id="code-box" hidden>
-            <p>Let the seeker scan this code:</p>
-            <canvas id="code-qr"></canvas>
-            <p class="mono big-code" id="code-text"></p>
-            <button type="button" class="link" id="hide-code">Hide my code</button>
+      <!-- ============ GAME ============ -->
+      <section class="screen game" id="game-view" hidden>
+        <!-- What YOU do right now: Hide. / Found someone? / Freeze. -->
+        <div class="hero" id="phase-box">
+          <img class="kodee game-kodee" id="game-kodee" alt="Your Kodee" />
+          <h1 class="action" id="phase-name"></h1>
+          <!-- The time that matters to YOU (your early start after a right answer) -->
+          <div class="clock">
+            <span class="timer" id="timer">0:00</span>
+            <span class="time-cut" id="time-cut" hidden></span>
           </div>
         </div>
+        <p class="motion-status" id="motion-status"></p>
 
         <!-- Quiz: one question per waiting turn -->
-        <div class="panel quiz" id="quiz" hidden>
-          <div class="quiz-head">
-            <span class="category" id="q-category"></span>
+        <div class="card quiz" id="quiz" hidden>
+          <div class="q-meta">
+            <span class="chip" id="q-category"></span>
           </div>
-          <p class="reward" id="q-reward"></p>
           <p class="q-text" id="q-text"></p>
-          <pre class="code" id="q-code" hidden><code></code></pre>
+          <pre class="q-code" id="q-code" hidden><code></code></pre>
           <div class="choices" id="q-choices"></div>
           <p class="error" id="q-error"></p>
         </div>
 
-        <!-- After answering: result + personal countdown until you may move -->
-        <div class="panel answer-card" id="answer" hidden>
-          <p class="verdict" id="a-verdict"></p>
-          <p class="a-detail" id="a-detail"></p>
-          <p class="fact" id="a-fact"></p>
-          <div class="release" id="release">
-            <span id="release-label"></span>
-            <span class="mono release-timer" id="release-timer"></span>
-          </div>
+        <!-- Hider: always shows the code a seeker scans to catch them -->
+        <div class="card my-code" id="my-code" hidden>
+          <canvas id="code-qr"></canvas>
+          <p class="big-code" id="code-text"></p>
         </div>
 
         <!-- Seeker: catch a hider -->
-        <div class="panel catcher" id="catcher" hidden>
-          <p class="catcher-title">🔎 Found a hider? Scan the code on their phone!</p>
-          <div id="reader"></div>
-          <button type="button" class="primary" id="scan">📷 Scan hider</button>
-          <form id="code-form" class="code-form">
-            <input id="code-input" maxlength="4" placeholder="or type the code" autocapitalize="characters" autocomplete="off" />
+        <div class="catcher" id="catcher" hidden>
+          <div id="reader" hidden></div>
+          <button type="button" class="pill" id="scan">
+            Scan their QR code
+          </button>
+          <!-- Only if the camera can't open -->
+          <form id="code-form" class="code-form" hidden>
+            <input
+              id="code-input"
+              maxlength="4"
+              placeholder="or type it"
+              aria-label="Hider's code"
+              autocapitalize="characters"
+              autocomplete="off"
+            />
             <button type="submit">Catch</button>
           </form>
           <p class="catch-msg" id="catch-msg"></p>
         </div>
       </section>
 
-      <!-- Game over -->
-      <section id="result-view" hidden>
-        <div class="panel">
-          <p class="muted">Game over</p>
-          <p class="winner" id="winner"></p>
-          <p class="muted" id="end-reason"></p>
-          <p class="big" id="my-result"></p>
-          <p>Students get all JetBrains IDEs <strong>for free</strong>.</p>
-          <a class="button primary" href="https://www.jetbrains.com/community/education/#students" target="_blank" rel="noopener">Get your free license</a>
-          <p class="muted small">Stay on this page to play the next game.</p>
-        </div>
+      <!-- ============ RESULT ============ -->
+      <section class="screen" id="result-view" hidden>
+        <img
+          class="kodee hero-kodee float"
+          id="result-kodee"
+          alt="Your Kodee"
+        />
+        <span class="chip">Game over</span>
+        <h1 class="headline winner" id="winner"></h1>
+        <p class="sub" id="end-reason"></p>
+        <p class="my-result" id="my-result"></p>
+        <p class="note">Stay on this page to play again.</p>
       </section>
 
       <p class="connection" id="connection" hidden>Connecting…</p>
-
-      <h2 class="rules-title" id="rules-title">How to play</h2>
-      <ol class="steps" id="rules">
-        <li class="panel">
-          <strong>Get a team</strong>
-          <span class="muted">Half of the players hide, half of them seek.</span>
-        </li>
-        <li class="panel">
-          <strong>Hide or hunt</strong>
-          <span class="muted">Each round, one team moves while the other stands still. Your phone checks, so no sneaking!</span>
-        </li>
-        <li class="panel">
-          <strong>Answer to get hints</strong>
-          <span class="muted">While you wait, answer JetBrains questions. Every right answer gives you a hint, like “a hider is within 20 m of you”.</span>
-        </li>
-        <li class="panel">
-          <strong>Catch them</strong>
-          <span class="muted">Found a hider? Scan the QR code on their phone.</span>
-        </li>
-      </ol>
     </main>
 
-    <!-- Notices about other players (early release, disqualification) -->
+    <!-- Notices about other players (early release, disqualification, catches) -->
     <div class="toasts" id="toasts" aria-live="polite"></div>
 
-    <!-- Motion check: first warning -->
-    <div class="overlay warning-overlay" id="warning-overlay" hidden>
-      <div class="overlay-box">
-        <p class="overlay-icon">⚠️</p>
-        <h2>Don't move!</h2>
-        <p>You have to stand still until your timer says you can go.</p>
-        <p><strong>If you move again, you'll be disqualified.</strong></p>
+    <!-- Phase change, like the booth: frosted screen, the new phase rolls in -->
+    <div class="shift" id="shift" hidden aria-live="polite">
+      <div class="shift-ring"></div>
+      <div class="shift-text">
+        <h1 class="shift-word" id="shift-word"></h1>
       </div>
+    </div>
+
+    <!-- Game start: your team, Among Us style -->
+    <div class="reveal" id="reveal" hidden aria-live="assertive">
+      <div class="reveal-glow"></div>
+      <p class="reveal-small">You are a</p>
+      <h1 class="reveal-word" id="reveal-word"></h1>
+      <div class="reveal-team" id="reveal-team"></div>
+      <p class="reveal-goal" id="reveal-goal"></p>
+    </div>
+
+    <!-- Motion check: first warning -->
+    <div class="overlay" id="warning-overlay" hidden>
+      <img class="kodee" src="/kodee/kodee-shocked.png" alt="" />
+      <h2>Don't move!</h2>
+      <p>Stand still until your timer says you can go.</p>
+      <p><b>Move again and you're disqualified.</b></p>
     </div>
 
     <!-- Caught -->
-    <div class="overlay caught-overlay" id="caught-overlay" hidden>
-      <div class="overlay-box">
-        <p class="overlay-icon">🎯</p>
-        <h2>You were caught!</h2>
-        <p id="caught-by"></p>
-        <p class="muted">Watch the booth screen to see who wins.</p>
-      </div>
+    <div class="overlay" id="caught-overlay" hidden>
+      <img class="kodee" src="/kodee/kodee-sad.png" alt="" />
+      <h2>You were caught!</h2>
+      <p id="caught-by"></p>
+      <p class="note">Watch the booth screen to see who wins.</p>
     </div>
 
     <!-- Motion check: disqualified -->
-    <div class="overlay dq-overlay" id="dq-overlay" hidden>
-      <div class="overlay-box">
-        <p class="overlay-icon">❌</p>
-        <h2>You're disqualified</h2>
-        <p>You moved while you had to stand still, even after a warning.</p>
-        <p class="muted">You can play again in the next game!</p>
-      </div>
+    <div class="overlay" id="dq-overlay" hidden>
+      <img class="kodee" src="/kodee/kodee-broken-hearted.png" alt="" />
+      <h2>You're disqualified</h2>
+      <p>You moved while you had to stand still, even after a warning.</p>
+      <p class="note">You can play again in the next game!</p>
     </div>
 
     <script type="module" src="/src/player.js"></script>

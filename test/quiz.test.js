@@ -121,10 +121,31 @@ test('an unanswered question disappears when the phase ends', () => {
   assert.equal(g.answer(seeker.id, old, 0).ok, false);
 });
 
-test('players waiting at the same time get different question types', () => {
+test('the whole waiting team shares one question, which the booth also sees without the answer', () => {
   const g = startedGame(10); // 5 seekers wait during HIDE
-  const types = byRole(g, 'seeker').map((p) => g.viewFor(p.id).question.category);
-  assert.equal(new Set(types).size, types.length, `types: ${types.join(', ')}`);
+  const ids = byRole(g, 'seeker').map((p) => g.viewFor(p.id).question.id);
+  assert.equal(new Set(ids).size, 1);
+  const booth = g.publicState().teamQuestion;
+  assert.equal(booth.id, ids[0]);
+  assert.equal('answer' in booth, false);
+  assert.equal('fact' in booth, false);
+});
+
+test('when a phase ends the booth gets the answer, the fact and how the team did', () => {
+  const g = startedGame(10);
+  assert.equal(g.publicState().reveal, null); // nothing to reveal in the first phase
+  const [a, b] = byRole(g, 'seeker');
+  const q = a.quiz.current;
+  g.answer(a.id, q.question.id, rightChoice(a));
+  g.answer(b.id, q.question.id, wrongChoice(b));
+  assert.equal(g.publicState().answered, 2);
+  g.skipPhase(); // → SEEK
+  const r = g.publicState().reveal;
+  assert.equal(r.id, q.question.id);
+  assert.equal(r.choices[r.answer], q.question.choices[q.question.answer]);
+  assert.equal(r.fact, q.question.fact);
+  assert.deepEqual([r.team, r.asked, r.answered, r.correct], ['seeker', 5, 2, 1]);
+  assert.notEqual(g.publicState().teamQuestion.id, q.question.id); // hiders get a new one
 });
 
 test('a player gets a different type each turn and never a repeated question', () => {
@@ -148,4 +169,47 @@ test('early releases reset for a new game', () => {
   g.answer(p.id, qid(p), rightChoice(p));
   g.reset();
   assert.equal(p.releaseAt, null);
+});
+
+test('an invalid choice is rejected and does not use up the question', () => {
+  const g = startedGame();
+  const p = byRole(g, 'seeker')[0];
+  const id = qid(p);
+  for (const bad of [NaN, -1, 4, 1.5]) assert.equal(g.answer(p.id, id, bad).ok, false);
+  assert.ok(p.quiz.current); // still unanswered
+  assert.equal(g.answer(p.id, id, rightChoice(p)).correct, true);
+});
+
+test('right answers add up: every later freeze starts shorter', () => {
+  const g = startedGame();
+  const p = byRole(g, 'seeker')[0];
+  const freeze = () => (p.releaseAt - g.phaseStartedAt) / 1000;
+  assert.equal(p.releaseAt, null); // no right answers yet: the whole phase
+  g.answer(p.id, qid(p), rightChoice(p));
+  assert.equal(freeze(), config.hideSeconds - config.earlyReleaseSeconds);
+  g.skipPhase(); // SEEK: the seeker moves
+  g.skipPhase(); // round 2 HIDE: frozen again, already shorter
+  assert.equal(freeze(), config.hideSeconds - config.earlyReleaseSeconds);
+  g.answer(p.id, qid(p), rightChoice(p));
+  assert.equal(freeze(), config.hideSeconds - 2 * config.earlyReleaseSeconds);
+});
+
+test('a freeze never gets shorter than the minimum', () => {
+  const g = startedGame();
+  const p = byRole(g, 'seeker')[0];
+  p.rightAnswers = 100;
+  g.skipPhase();
+  g.skipPhase(); // round 2 HIDE
+  assert.equal((p.releaseAt - g.phaseStartedAt) / 1000, config.minFreezeSeconds);
+});
+
+test('the booth question loop never shows the team\'s current question, and has the answer', () => {
+  const g = startedGame();
+  const current = byRole(g, 'seeker')[0].quiz.current.question.id;
+  for (let i = 0; i < 50; i++) {
+    const t = g.trivia();
+    assert.notEqual(t.id, current);
+    assert.ok(t.choices.length >= 2);
+    assert.ok(t.answer >= 0 && t.answer < t.choices.length);
+  }
 });

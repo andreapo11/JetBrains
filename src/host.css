@@ -1,22 +1,24 @@
-/* Booth screen styled like the terminal tool window of a JetBrains IDE (New UI, dark). */
+/* Booth screen, styled after the Cosmos home page:
+   warm off-white canvas, things floating around a centred bold headline,
+   black pill buttons, soft ringed cards. */
 
 :root {
-  --ij-bg: #1e1f22; /* terminal background */
-  --ij-chrome: #2b2d30; /* tool window header, status bar */
-  --ij-block: #26282c; /* command block */
-  --ij-border: #393b40;
-  --ij-text: #dfe1e5;
-  --ij-muted: #9da0a8;
-  --ij-dim: #6f737a;
-  --ij-accent: #3574f0;
-  --t-green: #73bd79;
-  --t-yellow: #d5b778;
-  --t-red: #f75464;
-  --t-blue: #6ea0ff;
-  --hider: #ff5fa2;
-  --seeker: #6ea0ff;
+  --bg: #f5f4f2;
+  --ink: #0f0f0f;
+  --grey: #6e6d6b;
+  --soft: #9b9a97;
+  --line: #e6e4e0;
+  --chip: #ebe9e5;
+  --card: #ffffff;
+  --hider: #e3287e;
+  --seeker: #2f6fe4;
+  --green: #1f9d55;
+  --red: #e5383b;
   /* Scales with the screen so it stays readable from a distance. */
-  --fs: clamp(15px, 1.15vw, 22px);
+  --fs: clamp(14px, 1vw, 22px);
+  --sans:
+    'Inter Display', 'Inter', -apple-system, BlinkMacSystemFont,
+    'SF Pro Display', 'Helvetica Neue', sans-serif;
 }
 
 html,
@@ -26,10 +28,12 @@ body {
 
 body {
   margin: 0;
-  background: var(--ij-bg);
-  color: var(--ij-text);
-  font-family: 'JetBrains Mono', monospace;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--sans);
   font-size: var(--fs);
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
 }
 
 p,
@@ -38,473 +42,587 @@ ul {
   margin: 0;
 }
 
-b {
-  color: #fff;
-}
-
-.window {
-  height: 100vh;
-  display: grid;
-  grid-template-rows: auto 1fr auto;
-}
-
-/* ---------- header (tool window bar) ---------- */
-
-.titlebar {
-  display: flex;
-  align-items: center;
-  gap: 1.2em;
-  padding: 0 1.4em;
-  height: 3.4em;
-  background: var(--ij-chrome);
-  border-bottom: 1px solid var(--ij-border);
-  font-family: 'JetBrains Sans', system-ui, sans-serif;
-  font-size: 0.95em;
-}
-
-.tw-title {
-  font-weight: 700;
-}
-
-.tab {
-  align-self: stretch;
-  display: flex;
-  align-items: center;
-  gap: 0.6em;
-  padding: 0 0.3em;
-  border-bottom: 2px solid transparent;
-}
-
-.tab.active {
-  border-bottom-color: var(--ij-accent);
-}
-
-.tab-x,
-.tab-plus {
-  color: var(--ij-dim);
-}
-
-.jb-logo {
-  margin-left: auto;
-  height: 2.8em;
-  width: 2.8em;
-}
-
-/* ---------- terminal area ---------- */
-
-.term {
-  min-height: 0;
-  padding: 1.2em 1.4em;
-  display: flex;
-  flex-direction: column;
-  gap: 1em;
-  overflow: hidden;
-}
-
-.view {
-  flex: 1;
-  min-height: 0;
-  display: grid;
-  gap: 1em;
-}
-
-.lobby,
-.game {
-  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
-}
-
-.result {
-  grid-template-rows: 1fr auto;
-}
-
-.stack {
-  display: flex;
-  flex-direction: column;
-  gap: 1em;
-  min-height: 0;
-}
-
-.grow {
-  flex: 1;
-  min-height: 0;
-}
-
-/* A command block, like in the JetBrains terminal */
-.block {
-  background: var(--ij-block);
-  border: 1px solid var(--ij-border);
-  border-radius: 10px;
-  padding: 1em 1.2em;
-  display: flex;
-  flex-direction: column;
-  gap: 0.35em;
-}
-
-/* The live prompt at the bottom: no box, just a separator line */
-.block.active {
-  background: transparent;
-  border-color: transparent;
-  border-top: 1px solid var(--ij-border);
-  border-radius: 0;
-  padding-left: 0.2em;
-}
-
-.git {
-  color: var(--t-yellow);
-}
-
-.branch {
-  color: var(--t-green);
-}
-
-.cmd {
-  font-weight: 700;
-  color: #fff;
-  margin-bottom: 0.5em;
-}
-
-.cmd.small {
-  margin: 0;
-}
-
-.out {
-  line-height: 1.5;
-}
-
-.dim {
-  color: var(--ij-dim);
-}
-
-.warn {
-  color: var(--t-yellow);
-}
-
-.error {
-  color: var(--t-red);
-  min-height: 1em;
-}
-
-/* ---------- lobby ---------- */
-
-.join {
-  align-items: flex-start;
-}
-
-.qr-wrap {
-  background: #fff;
-  border-radius: 12px;
-  padding: 0.6em;
-  margin: 0.4em 0 0.8em;
-  line-height: 0;
-}
-
-#qr {
-  width: min(30vw, 50vh) !important;
-  height: auto !important;
-}
-
-.big-out {
-  font-size: 1.4em;
-  font-weight: 700;
-  color: #fff;
-}
-
-#join-url {
-  word-break: break-all;
-}
-
-.headline {
-  font-size: 2em;
-  font-weight: 700;
-  color: #fff;
-}
-
-.status {
-  color: var(--t-yellow);
-}
-
-.status.ready {
-  color: var(--t-green);
-}
-
-.muted-name {
-  color: var(--ij-dim);
-  text-decoration: underline dotted;
-}
-
-/* `ls`-style list of names */
-.ls {
+ul {
   list-style: none;
   padding: 0;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.6em 2.2em;
-  font-size: 1.55em;
-  align-content: flex-start;
 }
 
-.ls li {
-  color: var(--t-green);
+button {
+  font: inherit;
 }
 
-.ls li.not-ready {
-  color: var(--ij-dim);
+/* ---------- nav ---------- */
+
+.nav {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 20;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  padding: 1.6em 2.4em 2.4em;
+  /* The floating Kodees fade out under the nav, like the photos on Cosmos */
+  background: linear-gradient(var(--bg) 55%, rgba(245, 244, 242, 0));
 }
 
-.ls li.new {
-  animation: type-in 0.5s steps(6);
-}
-
-@keyframes type-in {
-  from {
-    clip-path: inset(0 100% 0 0);
-  }
-  to {
-    clip-path: inset(0 0 0 0);
-  }
-}
-
-/* "Run" button at the live prompt */
-.run-line {
+.nav-left,
+.nav-right {
   display: flex;
   align-items: center;
-  gap: 1.2em;
+  gap: 1.8em;
 }
 
-.run {
-  font: inherit;
-  font-size: 1.3em;
-  font-weight: 700;
-  color: #fff;
-  background: var(--ij-accent);
+.nav-right {
+  justify-content: flex-end;
+}
+
+.logo {
+  width: 2.6em;
+  height: 2.6em;
+}
+
+.nav-item {
+  color: var(--grey);
+  font-weight: 500;
+  font-size: 1.05em;
+  background: none;
   border: 0;
-  border-radius: 8px;
-  padding: 0.5em 1em;
+  padding: 0;
+}
+
+.nav-item.active {
+  color: var(--ink);
+}
+
+button.nav-item {
   cursor: pointer;
 }
 
-.run .tri {
-  color: #b9f0bd;
-  margin-right: 0.3em;
+button.nav-item:hover {
+  color: var(--ink);
 }
 
-.run:disabled {
-  background: var(--ij-chrome);
-  color: var(--ij-dim);
-  cursor: not-allowed;
+.staff {
+  display: flex;
+  gap: 1.8em;
 }
 
-.run:disabled .tri {
-  color: var(--ij-dim);
+.conn {
+  color: var(--red);
+  font-weight: 500;
 }
 
-.hint {
-  color: var(--ij-dim);
+/* ---------- floating Kodees ---------- */
+
+.field {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
 }
 
-.run:disabled ~ .hint {
-  visibility: hidden;
+.kodee {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 10.5em;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  will-change: transform;
 }
 
-.cursor {
-  width: 0.6em;
-  height: 1.2em;
-  background: var(--ij-text);
-  animation: blink 1s steps(1) infinite;
+.kodee-in {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  animation: pop 0.7s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
-@keyframes blink {
-  50% {
+.kodee img {
+  width: 100%;
+  height: auto;
+  filter: drop-shadow(0 0.6em 0.8em rgba(40, 30, 80, 0.16));
+}
+
+.kodee .tag {
+  margin-top: 0.2em;
+  max-width: 11em;
+  padding: 0.3em 0.85em;
+  border-radius: 999px;
+  background: var(--card);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  font-size: 1.3em;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: flex;
+  align-items: center;
+  gap: 0.45em;
+}
+
+.kodee .tag::before {
+  content: '';
+  width: 0.55em;
+  height: 0.55em;
+  border-radius: 50%;
+  flex: none;
+  display: none;
+}
+
+.kodee.hider .tag::before {
+  display: block;
+  background: var(--hider);
+}
+
+.kodee.seeker .tag::before {
+  display: block;
+  background: var(--seeker);
+}
+
+.kodee.faded .kodee-in {
+  opacity: 0.4;
+}
+
+.kodee.caught .tag {
+  text-decoration: line-through;
+  color: var(--soft);
+}
+
+.kodee.leaving .kodee-in {
+  animation: leave 0.5s forwards;
+}
+
+@keyframes pop {
+  from {
+    transform: scale(0) rotate(-25deg);
     opacity: 0;
   }
 }
 
-/* ---------- game ---------- */
-
-.phase {
-  flex: 1;
+@keyframes leave {
+  to {
+    transform: scale(0.4);
+    opacity: 0;
+  }
 }
 
-.phase.hide {
-  border-color: var(--hider);
-}
+/* ---------- centre column ---------- */
 
-.phase.seek {
-  border-color: var(--seeker);
-}
-
-.phase-row {
+.center {
+  position: fixed;
+  z-index: 10;
+  left: 50%;
+  top: 52%;
+  transform: translate(-50%, -50%);
+  width: min(44em, 90vw);
   display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0.5em;
-  flex-wrap: wrap;
-  margin: auto 0;
-}
-
-.phase-name {
-  font-size: 6.5em;
-  line-height: 1;
-  font-weight: 800;
-  letter-spacing: 0.04em;
-}
-
-.phase.hide .phase-name {
-  color: var(--hider);
-}
-
-.phase.seek .phase-name {
-  color: var(--seeker);
-}
-
-.timer {
-  font-size: 7em;
-  line-height: 1;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-}
-
-.timer.urgent {
-  color: var(--t-red);
-}
-
-.phase-desc {
-  font-size: 1.2em;
-}
-
-.queue {
-  flex-direction: row;
+  flex-direction: column;
   align-items: center;
-  gap: 1.2em;
+  text-align: center;
 }
 
-#qr-small {
-  width: 7em !important;
-  height: 7em !important;
-  border-radius: 6px;
-}
-
-.team-cols {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 1.5em;
-  margin-top: 0.5em;
-}
-
-.team-head {
+.headline {
+  font-size: 5.6em;
   font-weight: 700;
-  font-size: 1.3em;
-  margin-bottom: 0.6em;
+  letter-spacing: -0.045em;
+  line-height: 1;
 }
 
-.team-head.hider {
-  color: var(--hider);
+/* The rolling words under the headline */
+.roller {
+  height: 1.5em;
+  margin: 0.25em 0 0.9em;
+  font-size: 2.2em;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  overflow: hidden;
+  perspective: 30em;
 }
 
-.team-head.seeker {
-  color: var(--seeker);
+.roll {
+  display: inline-block;
+  color: var(--grey);
 }
 
-.team-head .dim {
-  font-weight: 400;
-  font-size: 0.75em;
+.roll.out {
+  animation: roll-out 0.45s ease-in forwards;
 }
 
-.team {
-  list-style: none;
-  padding: 0;
-  display: grid;
-  gap: 0.45em;
+.roll.in {
+  animation: roll-in 0.45s ease-out;
+}
+
+@keyframes roll-out {
+  to {
+    transform: translateY(-110%) rotateX(70deg);
+    opacity: 0;
+  }
+}
+
+@keyframes roll-in {
+  from {
+    transform: translateY(110%) rotateX(-70deg);
+    opacity: 0;
+  }
+}
+
+/* Square glass card in the middle of the globe, holding the join QR code */
+.qr-card {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  width: calc(var(--d) * 0.56);
+  aspect-ratio: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.2em;
+  padding: 1.1em;
+  border-radius: 2.2em;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  background:
+    linear-gradient(
+      135deg,
+      rgba(255, 255, 255, 0.32),
+      rgba(255, 255, 255, 0.06)
+    ),
+    rgba(52, 52, 60, 0.38);
+  backdrop-filter: blur(20px) saturate(170%);
+  -webkit-backdrop-filter: blur(20px) saturate(170%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.7),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.18),
+    0 1.2em 3em rgba(20, 20, 40, 0.22);
+  color: #fff;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
+}
+
+/* The QR code keeps a solid white background so phones can read it */
+.qr-box {
+  width: 54%;
+  padding: 0.45em;
+  margin-bottom: 0.5em;
+  border-radius: 1em;
+  background: #fff;
+  line-height: 0;
+  box-shadow: 0 0.4em 1.2em rgba(0, 0, 0, 0.15);
+}
+
+#qr {
+  width: 100% !important;
+  height: auto !important;
+}
+
+.qr-title {
+  font-size: 1.7em;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+
+.qr-sub {
+  font-size: 0.95em;
+  opacity: 0.85;
+}
+
+.status {
+  margin-top: 0.4em;
+  font-size: 1em;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.status.ready {
+  color: #8ff0b0;
+}
+
+.small {
+  color: var(--soft);
+  font-size: 0.9em;
+}
+
+.warn {
+  margin-top: 1em;
+  color: #a15c00;
+}
+
+.actions {
+  margin-top: 1.6em;
+}
+
+/* ---------- lobby: QR card + logo globe ---------- */
+
+.lobby {
+  --d: min(70em, 74vh);
+  width: auto;
+  top: 53.5%;
+}
+
+.lobby .headline {
+  font-size: 3.6em;
+}
+
+.lobby .roller {
   font-size: 1.5em;
+  margin: 0 0 0.4em;
 }
 
-.team li.caught {
-  color: var(--ij-dim);
+.globe-wrap {
+  position: relative;
+  width: var(--d);
+  height: var(--d);
+  flex: none;
+}
+
+/* The round window the turning globe is seen through */
+.globe-clip {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  overflow: hidden;
+  perspective: 2400px;
+}
+
+.globe {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  animation: spin 60s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotateY(-360deg);
+  }
+}
+
+.tile {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  display: grid;
+  place-items: center;
+  background: transparent;
+  border-radius: 14%;
+  backface-visibility: hidden;
+}
+
+/* "Start game" inside the QR card, shown once enough players are ready */
+.card-start {
+  margin-top: 0.6em;
+  padding: 0.55em 1.4em;
+  border: 0;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--ink);
+  font-size: 1.1em;
+  font-weight: 600;
+  text-shadow: none;
+  box-shadow: 0 0.3em 1em rgba(0, 0, 0, 0.18);
+  cursor: pointer;
+  transition: scale 0.15s;
+}
+
+.card-start:hover {
+  scale: 1.04;
+}
+
+/* Black pill, like "Join Cosmos for free" */
+.pill {
+  font-size: 1.25em;
+  font-weight: 600;
+  color: #fff;
+  background: var(--ink);
+  border: 0;
+  border-radius: 999px;
+  padding: 0.95em 1.7em;
+  cursor: pointer;
+  transition: transform 0.15s;
+}
+
+.pill:hover:not(:disabled) {
+  transform: scale(1.03);
+}
+
+.pill:disabled {
+  background: var(--chip);
+  color: var(--soft);
+  cursor: default;
+}
+
+.error {
+  color: var(--red);
+  min-height: 1.4em;
+  margin-top: 0.6em;
+}
+
+/* ---------- chips (like Cosmos' category pills) ---------- */
+
+.chip,
+.chips li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  padding: 0.5em 1.1em;
+  border-radius: 999px;
+  font-weight: 500;
+  color: var(--grey);
+}
+
+.chip.active {
+  background: var(--chip);
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3em;
+}
+
+.chips li {
+  background: var(--card);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  font-size: 1.1em;
+}
+
+.chips li.caught {
+  background: transparent;
+  color: var(--soft);
   text-decoration: line-through;
 }
 
 .caught-by {
-  font-size: 0.6em;
   color: var(--seeker);
+  font-size: 0.8em;
+  text-decoration: none;
   display: inline-block;
-  margin-left: 0.8em;
 }
 
-.team li.disqualified {
-  color: var(--t-red);
+.chips li.disqualified {
+  background: transparent;
+  color: var(--red);
   text-decoration: line-through;
 }
 
-.team li.disqualified::after {
-  content: 'disqualified';
-  font-size: 0.6em;
-  margin-left: 0.6em;
-  display: inline-block;
+.chips li.early::after {
+  content: 'moving';
+  font-size: 0.75em;
+  font-weight: 600;
+  color: var(--green);
 }
 
-.team li.early::after {
-  content: '→ moving early';
-  font-size: 0.6em;
-  margin-left: 0.6em;
-  color: var(--t-green);
-}
-
-.team li.offline-player {
+.chips li.offline-player {
   opacity: 0.45;
 }
 
-/* Notices look like a finished command: green = catch, red = failed (exit code) */
-.notice {
-  flex-direction: row;
-  align-items: center;
-  justify-content: space-between;
-  font-size: 1.35em;
+/* ---------- game ---------- */
+
+.team-label {
   font-weight: 700;
-  animation: drop 0.3s ease-out;
+  font-size: 1.2em;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
 }
 
-.notice.catch {
-  border-color: var(--t-green);
-  background: rgba(115, 189, 121, 0.08);
+.team-label::before {
+  content: '';
+  width: 0.6em;
+  height: 0.6em;
+  border-radius: 50%;
 }
 
-.notice.catch::after {
-  content: 'Process finished ✓';
-  color: var(--t-green);
-  font-size: 0.75em;
-  font-weight: 400;
+.team-label.hider::before {
+  background: var(--hider);
 }
 
-.notice.bad {
-  border-color: var(--t-red);
-  background: rgba(247, 84, 100, 0.07);
+.team-label.seeker::before {
+  background: var(--seeker);
 }
 
-.notice.bad::after {
-  content: 'Exit code 1 ❗';
-  color: var(--t-red);
-  font-size: 0.75em;
-  font-weight: 400;
+/* "Get the app" style card, bottom right */
+.next-card {
+  position: fixed;
+  z-index: 10;
+  right: 1.8em;
+  bottom: 1.8em;
+  padding: 1em 1.1em 1.1em;
+  border-radius: 1.4em;
+  background: var(--card);
+  border: 1px solid var(--line);
+  box-shadow: 0 0.6em 2em rgba(0, 0, 0, 0.08);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.7em;
+}
+
+.next-title {
+  display: flex;
+  align-items: center;
+  gap: 0.45em;
+  font-weight: 600;
+  font-size: 1.05em;
+}
+
+.next-title img {
+  width: 1.3em;
+  height: 1.3em;
+}
+
+#qr-small {
+  width: 8.5em !important;
+  height: 8.5em !important;
+}
+
+/* ---------- toast ---------- */
+
+.toast {
+  position: fixed;
+  z-index: 30;
+  top: 5.6em;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 0.8em 1.6em;
+  border-radius: 999px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  box-shadow: 0 0.8em 2.4em rgba(0, 0, 0, 0.12);
+  font-size: 1.5em;
+  font-weight: 600;
+  white-space: nowrap;
+  animation: drop 0.35s ease-out;
+}
+
+.toast.catch::before {
+  content: '✓ ';
+  color: var(--green);
+}
+
+.toast.bad {
+  color: var(--red);
 }
 
 @keyframes drop {
   from {
     opacity: 0;
-    transform: translateY(-8px);
+    transform: translate(-50%, -0.6em);
   }
 }
 
 /* ---------- result ---------- */
 
-.result-block {
-  justify-content: center;
-}
-
 .winner {
-  font-size: 5em;
-  line-height: 1.1;
-  font-weight: 800;
-  margin: 0.2em 0;
+  margin-top: 0.3em;
+  font-size: 7.5em;
 }
 
 .winner.hider {
@@ -516,76 +634,202 @@ b {
 }
 
 .result-desc {
-  font-size: 1.4em;
-  color: var(--t-green);
+  margin-top: 0.4em;
+  font-size: 1.7em;
+  color: var(--grey);
+  letter-spacing: -0.01em;
 }
 
 .catches {
-  list-style: none;
-  padding: 0;
-  margin: 0.6em 0 1em;
-  display: grid;
-  gap: 0.3em;
-  font-size: 1.2em;
+  margin-top: 1.6em;
+  justify-content: center;
 }
 
-.cta {
-  font-size: 1.2em;
+.note {
+  font-size: 0.9em;
+  color: var(--soft);
 }
 
-.link {
-  color: var(--t-blue);
-  text-decoration: underline;
+/* ---------- the team question ---------- */
+
+.qcard {
+  margin-top: 1.4em;
+  width: 100%;
+  padding: 1.5em 1.8em 1.6em;
+  border-radius: 2em;
+  background: var(--card);
+  border: 1px solid var(--line);
+  box-shadow: 0 0.8em 2.6em rgba(0, 0, 0, 0.06);
+  text-align: left;
 }
 
-/* ---------- status bar ---------- */
-
-.statusbar {
+.q-meta {
   display: flex;
   align-items: center;
-  gap: 1.6em;
-  padding: 0 1.4em;
-  height: 2.4em;
-  background: var(--ij-chrome);
-  border-top: 1px solid var(--ij-border);
-  color: var(--ij-muted);
-  font-family: 'JetBrains Sans', system-ui, sans-serif;
-  font-size: 0.8em;
+  gap: 0.9em;
+  font-weight: 600;
 }
 
-.sep {
-  color: var(--ij-dim);
-  margin: 0 0.3em;
+.q-cat {
+  padding: 0.3em 0.9em;
+  font-size: 0.9em;
 }
 
-.spacer {
-  flex: 1;
+.q-text {
+  margin-top: 0.6em;
+  font-size: 2em;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
 }
 
-.conn {
-  color: var(--t-red);
+.q-code {
+  margin: 0.8em 0 0;
+  padding: 0.8em 1em;
+  border-radius: 0.9em;
+  background: #f0eee9;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 1em;
+  line-height: 1.45;
+  white-space: pre-wrap;
 }
 
-.conn.ok {
-  color: var(--t-green);
+.q-choices {
+  list-style: none;
+  margin: 1em 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.6em;
 }
 
-.staff {
+.q-choices li {
   display: flex;
-  gap: 0.4em;
+  align-items: center;
+  gap: 0.7em;
+  padding: 0.7em 1em;
+  border-radius: 999px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  font-size: 1.25em;
+  font-weight: 500;
+  transition:
+    opacity 0.4s,
+    background 0.4s,
+    border-color 0.4s;
 }
 
-.staff button {
-  font: inherit;
-  color: var(--ij-muted);
-  background: transparent;
-  border: 1px solid var(--ij-border);
-  border-radius: 5px;
-  padding: 0.15em 0.7em;
-  cursor: pointer;
+.q-letter {
+  flex: none;
+  width: 1.8em;
+  height: 1.8em;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--card);
+  border: 1px solid var(--line);
+  font-size: 0.8em;
+  font-weight: 700;
 }
 
-.staff button:hover {
+/* Reveal: the right answer lights up, the rest fade */
+.qcard.reveal .q-choices li {
+  opacity: 0.35;
+}
+
+.qcard.reveal .q-choices li.right {
+  opacity: 1;
+  background: #e3f5ea;
+  border-color: var(--green);
+  animation: pulse 0.6s ease-out;
+}
+
+.qcard.reveal li.right .q-letter {
+  background: var(--green);
+  border-color: var(--green);
   color: #fff;
-  border-color: var(--ij-muted);
+}
+
+@keyframes pulse {
+  40% {
+    scale: 1.04;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    translate: 0 0.6em;
+  }
+}
+
+/* ---------- Kodees that must stand still ---------- */
+
+.kodee img {
+  transition: filter 0.6s;
+}
+
+.kodee.still img {
+  filter: blur(5px) drop-shadow(0 0.6em 0.8em rgba(40, 30, 80, 0.16));
+}
+
+.kodee.still .tag {
+  opacity: 0.7;
+}
+
+/* ---------- game: hiders left, seekers right, a question in the middle ---------- */
+
+.game {
+  width: min(36em, 40vw);
+  top: 54%;
+}
+
+.game .qcard {
+  margin-top: 0;
+}
+
+.qcard.enter {
+  animation: rise 0.5s ease-out;
+}
+
+.side {
+  position: fixed;
+  z-index: 10;
+  top: 6.2em;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2em;
+}
+
+.side.left {
+  left: 2.4em;
+}
+
+.side.right {
+  right: 2.4em;
+  align-items: flex-end;
+}
+
+.side .team-label {
+  font-size: 2.6em;
+  letter-spacing: -0.04em;
+}
+
+.side .team-label.hider {
+  color: var(--hider);
+}
+
+.side .team-label.seeker {
+  color: var(--seeker);
+}
+
+.side-count {
+  color: var(--grey);
+  font-size: 1.2em;
+  font-weight: 600;
+}
+
+/* Each team only has half the screen during a game, so the Kodees get a bit smaller */
+.field.in-game {
+  font-size: 0.78em;
 }

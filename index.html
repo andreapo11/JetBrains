@@ -7,131 +7,101 @@
     <title>JetBrains Hide &amp; Seek · Booth</title>
   </head>
   <body>
-    <!-- The booth screen looks like the terminal of a JetBrains IDE. -->
-    <div class="window">
-      <!-- Tool window header -->
-      <header class="titlebar">
-        <span class="tw-title">Terminal</span>
-        <span class="tab active">hide-and-seek <span class="tab-x">×</span></span>
-        <span class="tab-plus">+</span>
-        <span class="tab-plus">⌄</span>
-        <img class="jb-logo" src="/jetbrains-simple.svg" alt="JetBrains" />
-      </header>
+    <!-- Every player's Kodee floats around the content (see src/kodees.js) -->
+    <div class="field" id="field" aria-hidden="true"></div>
 
-      <main class="term">
-        <!-- Catches and disqualifications appear like a finished command -->
-        <div class="block notice" id="toast" hidden></div>
-
-        <!-- ============ LOBBY ============ -->
-        <section class="view lobby" id="lobby-view">
-          <div class="block join">
-            <p class="prompt"><span class="path">~/jetbrains/hide-and-seek</span> <span class="git">git:</span><span class="branch">[main]</span></p>
-            <p class="cmd">hide-and-seek join</p>
-            <div class="qr-wrap"><canvas id="qr" aria-label="QR code to join the game"></canvas></div>
-            <p class="out big-out">Scan with your phone to play.</p>
-            <p class="out dim" id="join-url"></p>
-            <p class="out warn" id="warn" hidden>warning: this page is open on localhost, so phones can't reach it. Run <b>npm run tunnel</b> and open the https link it prints.</p>
-          </div>
-
-          <div class="stack">
-            <div class="block">
-              <p class="prompt"><span class="path">~/jetbrains/hide-and-seek</span> <span class="git">git:</span><span class="branch">[main]</span></p>
-              <p class="cmd">hide-and-seek status</p>
-              <p class="out headline"><span id="count">0 / 10</span> players</p>
-              <p class="out status" id="status"></p>
-              <p class="out dim" id="motion-note" hidden><span class="muted-name">grey</span> = motion check not on yet · can't play this round</p>
-            </div>
-
-            <div class="block grow">
-              <p class="prompt"><span class="path">~/jetbrains/hide-and-seek</span> <span class="git">git:</span><span class="branch">[main]</span></p>
-              <p class="cmd">ls players/</p>
-              <ul class="ls" id="players"></ul>
-            </div>
-
-            <div class="block active">
-              <p class="prompt"><span class="path">~/jetbrains/hide-and-seek</span> <span class="git">git:</span><span class="branch">[main]</span></p>
-              <div class="run-line">
-                <button class="run" id="start" disabled><span class="tri">▶</span> hide-and-seek start</button>
-                <span class="hint">or press Enter</span>
-                <span class="cursor"></span>
-              </div>
-              <p class="out error" id="start-error"></p>
-            </div>
-          </div>
-        </section>
-
-        <!-- ============ GAME ============ -->
-        <section class="view game" id="game-view" hidden>
-          <div class="stack">
-            <div class="block phase" id="phase-box">
-              <p class="prompt"><span class="path">~/jetbrains/hide-and-seek</span> <span class="git">git:</span><span class="branch">[main]</span></p>
-              <p class="cmd">hide-and-seek <span id="round"></span></p>
-              <div class="phase-row">
-                <h1 class="phase-name" id="phase-name"></h1>
-                <div class="timer" id="timer">0:00</div>
-              </div>
-              <p class="out phase-desc" id="phase-desc"></p>
-            </div>
-
-            <div class="block queue">
-              <canvas id="qr-small" aria-label="QR code to join the next game"></canvas>
-              <div>
-                <p class="cmd small">hide-and-seek queue</p>
-                <p class="out dim">Scan now to join the <b>next</b> game.</p>
-              </div>
-            </div>
-          </div>
-
-          <div class="block teams">
-            <p class="prompt"><span class="path">~/jetbrains/hide-and-seek</span> <span class="git">git:</span><span class="branch">[main]</span></p>
-            <p class="cmd">hide-and-seek teams</p>
-            <div class="team-cols">
-              <div>
-                <p class="team-head hider">hiders/ <span class="dim" id="hiders-count"></span></p>
-                <ul class="team" id="hiders"></ul>
-              </div>
-              <div>
-                <p class="team-head seeker">seekers/</p>
-                <ul class="team" id="seekers"></ul>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <!-- ============ RESULT ============ -->
-        <section class="view result" id="result-view" hidden>
-          <div class="block result-block">
-            <p class="prompt"><span class="path">~/jetbrains/hide-and-seek</span> <span class="git">git:</span><span class="branch">[main]</span></p>
-            <p class="cmd">hide-and-seek result</p>
-            <h1 class="winner" id="winner"></h1>
-            <p class="out result-desc" id="result-desc"></p>
-            <ul class="catches" id="catches"></ul>
-            <p class="out cta">Students get all JetBrains IDEs <b>for free</b> → <span class="link">jetbrains.com/student</span></p>
-          </div>
-          <div class="block active">
-            <p class="prompt"><span class="path">~/jetbrains/hide-and-seek</span> <span class="git">git:</span><span class="branch">[main]</span></p>
-            <div class="run-line">
-              <button class="run" id="new-game"><span class="tri">▶</span> hide-and-seek new-game</button>
-              <span class="hint">or press Enter</span>
-              <span class="cursor"></span>
-            </div>
-          </div>
-        </section>
-      </main>
-
-      <!-- Status bar -->
-      <footer class="statusbar">
-        <span class="crumbs">hide-and-seek <span class="sep">›</span> booth <span class="sep">›</span> <span id="crumb-view">lobby</span></span>
-        <span class="spacer"></span>
+    <nav class="nav">
+      <div class="nav-left">
+        <img class="logo" src="/jetbrains-simple.svg" alt="JetBrains" />
+        <span class="nav-item active" id="nav-stage">Lobby</span>
+        <span class="nav-item" id="count">0 / 10 players</span>
+        <span class="nav-item note" id="motion-note" hidden
+          >Faded Kodee = motion check off</span
+        >
+      </div>
+      <div></div>
+      <div class="nav-right">
         <span class="staff" id="staff" hidden>
-          <button id="skip">skip phase</button>
-          <button id="reset">stop game</button>
+          <button class="nav-item" id="skip">Skip phase</button>
+          <button class="nav-item" id="reset">Stop game</button>
         </span>
-        <span class="conn" id="offline" hidden>● disconnected</span>
-        <span class="conn ok" id="online">● connected</span>
-        <span>UTF-8</span>
-      </footer>
+        <span class="conn" id="offline" hidden>Disconnected</span>
+      </div>
+    </nav>
+
+    <!-- Catches and disqualifications -->
+    <div class="toast" id="toast" hidden></div>
+
+    <!-- ============ LOBBY ============ -->
+    <main class="center lobby" id="lobby-view" data-avoid>
+      <h1 class="headline">Hide &amp; Seek</h1>
+      <div class="roller" aria-live="off">
+        <span class="roll" id="roll">hiding spot.</span>
+      </div>
+
+      <!-- Like the Cosmos sphere: JetBrains logos on a slowly turning globe (src/globe.js),
+           with the join QR code in a glass card at its centre -->
+      <div class="globe-wrap">
+        <div class="globe-clip"><div class="globe" id="globe"></div></div>
+        <div class="qr-card">
+          <div class="qr-box">
+            <canvas id="qr" aria-label="QR code to join the game"></canvas>
+          </div>
+          <p class="qr-title">Scan to play</p>
+          <p class="qr-sub">No app, no account.</p>
+          <p class="status" id="status"></p>
+          <button class="card-start" id="start" hidden>Start game ↵</button>
+        </div>
+      </div>
+      <p class="warn" id="warn" hidden>
+        This page is open on localhost, so phones can't reach it. Run
+        <b>npm run tunnel</b> and open its https link.
+      </p>
+      <p class="error" id="start-error"></p>
+    </main>
+
+    <!-- ============ GAME ============ -->
+    <!-- Hiders' Kodees float on the left half, seekers' on the right (src/kodees.js). -->
+    <div class="side left" id="side-hiders" data-avoid hidden>
+      <span class="team-label hider">Hiders</span>
+      <span class="side-count" id="hiders-count"></span>
     </div>
+    <div class="side right" id="side-seekers" data-avoid hidden>
+      <span class="team-label seeker">Seekers</span>
+      <span class="side-count" id="seekers-count"></span>
+    </div>
+
+    <!-- In the middle: a random question, then its answer, then the next one -->
+    <main class="center game" id="game-view" data-avoid hidden>
+      <section class="qcard" id="qcard">
+        <div class="q-meta">
+          <span class="chip active q-cat" id="q-cat"></span>
+        </div>
+        <p class="q-text" id="q-text"></p>
+        <pre class="q-code" id="q-code" hidden></pre>
+        <ol class="q-choices" id="q-choices"></ol>
+      </section>
+    </main>
+
+    <!-- Like Cosmos' "Get the app" card -->
+    <aside class="next-card" id="next-card" data-avoid hidden>
+      <p class="next-title">
+        <img src="/jetbrains-simple.svg" alt="" /> Join the next game
+      </p>
+      <canvas id="qr-small" aria-label="QR code to join the next game"></canvas>
+    </aside>
+
+    <!-- ============ RESULT ============ -->
+    <main class="center" id="result-view" data-avoid hidden>
+      <span class="chip active">Game over</span>
+      <h1 class="headline winner" id="winner"></h1>
+      <p class="result-desc" id="result-desc"></p>
+      <ul class="chips catches" id="catches"></ul>
+      <div class="actions">
+        <button class="pill" id="new-game">New game</button>
+      </div>
+    </main>
+
     <script type="module" src="/src/host.js"></script>
   </body>
 </html>

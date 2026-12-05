@@ -61,3 +61,15 @@ test('every change notifies the screens', () => {
   g.disconnect('a');
   assert.equal(changes, 2);
 });
+
+test('every player gets their own Kodee, kept when they rejoin', () => {
+  const g = new Game();
+  g.join('a', 'Ana');
+  g.join('b', 'Bob');
+  const [a, b] = g.publicState().players.map((p) => p.kodee);
+  assert.ok(a && b);
+  assert.notEqual(a, b);
+  g.join('a', 'Ana');
+  assert.equal(g.players.get('a').kodee, a);
+  assert.equal(g.viewFor('a').me.kodee, a);
+});

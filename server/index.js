@@ -44,6 +44,8 @@ io.on('connection', (socket) => {
   socket.on('booth:start', (ack) => reply(ack, game.start()));
   socket.on('booth:skip', () => game.skipPhase());
   socket.on('booth:reset', () => game.reset());
+  // The booth's question loop for spectators (one question, with its answer, at a time).
+  socket.on('booth:trivia', (ack) => reply(ack, game.trivia()));
 
   // Player phones
   socket.on('player:join', ({ playerId, name } = {}, ack) => {

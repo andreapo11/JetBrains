@@ -8,7 +8,7 @@
     "tunnel": "cloudflared tunnel --url http://localhost:5173",
     "build": "vite build",
     "start": "node server/index.js",
-    "test": "node --test",
+    "test": "START_INTRO_SECONDS=0 PHASE_INTRO_SECONDS=0 node --test",
     "dev:quick": "MIN_PLAYERS=2 HIDE_SECONDS=20 SEEK_SECONDS=20 ROUNDS=3 npm run dev",
     "dev:quick:laptop": "REQUIRE_MOTION=false npm run dev:quick"
   },

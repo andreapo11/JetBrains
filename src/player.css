@@ -1,261 +1,679 @@
-.welcome {
-  max-width: 520px;
-  margin: 0 auto;
-  padding: 32px 18px calc(32px + env(safe-area-inset-bottom));
-  text-align: center;
+/* Phone page, in the same Cosmos style as the booth: warm off-white, big tight type,
+   black pill buttons, white cards in soft rings, and your own Kodee. */
+
+:root {
+  --bg: #f5f4f2;
+  --ink: #0f0f0f;
+  --grey: #6e6d6b;
+  --soft: #9b9a97;
+  --line: #e6e4e0;
+  --chip: #ebe9e5;
+  --card: #ffffff;
+  --hider: #e3287e;
+  --seeker: #2f6fe4;
+  --green: #1f9d55;
+  --red: #e5383b;
+  --sans:
+    'Inter Display', 'Inter', -apple-system, BlinkMacSystemFont,
+    'SF Pro Display', 'Helvetica Neue', sans-serif;
+  color-scheme: light;
 }
 
-.eyebrow {
-  text-transform: uppercase;
-  letter-spacing: 0.2em;
-  font-size: 0.8rem;
+html {
+  background: var(--bg);
+}
+
+body {
   margin: 0;
+  min-height: 100dvh;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 17px;
+  line-height: 1.4;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+p,
+h1,
+h2,
+ol,
+ul,
+figure {
+  margin: 0;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+/* ---------- top bar ---------- */
+
+.bar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 0.55em;
+  padding: calc(0.8em + env(safe-area-inset-top)) 1.1em 0.8em;
+  background: linear-gradient(var(--bg) 70%, rgba(245, 244, 242, 0));
+}
+
+.logo {
+  width: 1.9em;
+  height: 1.9em;
+}
+
+.bar-title {
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.bar-game {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+}
+
+/* The big clock in the middle of the game screen */
+.clock {
+  position: relative;
+  margin-top: 0.1em;
+}
+
+.timer {
+  display: block;
+  font-size: 3.4em;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.04em;
+  line-height: 1;
+}
+
+/* A right answer: the clock jumps down, with a "−10 s" that floats away */
+.timer.cut {
+  animation: cut 0.7s cubic-bezier(0.2, 0.8, 0.2, 1.2);
+}
+
+@keyframes cut {
+  30% {
+    scale: 1.18;
+  }
+}
+
+.time-cut {
+  position: absolute;
+  left: 100%;
+  top: -0.2em;
+  margin-left: 0.3em;
+  padding: 0.2em 0.6em;
+  border-radius: 999px;
+  background: var(--team);
+  color: #fff;
+  font-size: 1.1em;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.time-cut.show {
+  animation: float-away 2.6s ease-out forwards;
+}
+
+@keyframes float-away {
+  0% {
+    opacity: 0;
+    translate: 0 0.6em;
+    scale: 0.6;
+  }
+  15% {
+    opacity: 1;
+    translate: 0 0;
+    scale: 1.1;
+  }
+  75% {
+    opacity: 1;
+    scale: 1;
+  }
+  100% {
+    opacity: 0;
+    translate: 0 -1.2em;
+  }
+}
+
+.timer.urgent {
+  color: var(--red);
+}
+
+/* ---------- layout ---------- */
+
+.app {
+  max-width: 30em;
+  margin: 0 auto;
+  padding: 0.4em 1.1em calc(2em + env(safe-area-inset-bottom));
+}
+
+.screen {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0.9em;
+  animation: rise 0.4s ease-out;
+}
+
+.headline {
+  font-size: 3em;
+  font-weight: 700;
+  letter-spacing: -0.045em;
+  line-height: 1;
 }
 
 .title {
-  font-size: 2.8rem;
-  margin: 4px 0 8px;
+  font-size: 2.2em;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+  line-height: 1.05;
 }
 
-.intro {
-  font-size: 1.1rem;
-  margin: 0 0 20px;
+.sub {
+  color: var(--grey);
+  font-size: 1.05em;
 }
 
-.small {
-  font-size: 0.85rem;
-}
-
-/* ---------- join form ---------- */
-
-.join-form {
-  display: grid;
-  gap: 10px;
-  text-align: left;
-}
-
-.join-form label {
-  font-weight: 600;
-}
-
-input {
-  font: inherit;
-  font-size: 1.1rem;
-  width: 100%;
-  padding: 14px 16px;
-  border-radius: 12px;
-  border: 1px solid #3a3a44;
-  background: var(--panel-2);
-  color: var(--text);
-}
-
-button {
-  font: inherit;
-  font-weight: 600;
-  border: 0;
-  border-radius: 12px;
-  padding: 14px 20px;
-  cursor: pointer;
-  color: var(--text);
-  background: var(--panel-2);
-}
-
-button.primary {
-  background: var(--accent);
-  color: #000;
-  font-size: 1.1rem;
-}
-
-button:disabled {
-  opacity: 0.5;
-}
-
-button.link {
-  background: none;
-  color: var(--muted);
-  text-decoration: underline;
-  padding: 6px;
-  font-weight: 400;
+.note {
+  color: var(--soft);
+  font-size: 0.88em;
 }
 
 .error {
-  color: #ff4d4d;
-  margin: 0;
+  color: var(--red);
+  font-size: 0.92em;
   min-height: 1.2em;
+}
+
+.error:empty {
+  display: none;
+}
+
+/* ---------- Kodee ---------- */
+
+.kodee {
+  display: block;
+  height: auto;
+  filter: drop-shadow(0 0.5em 0.7em rgba(40, 30, 80, 0.16));
+  transition: filter 0.6s;
+}
+
+.hero-kodee {
+  width: 10em;
+  margin-top: 0.4em;
+}
+
+.float {
+  animation: bob 3.2s ease-in-out infinite;
+}
+
+@keyframes bob {
+  50% {
+    transform: translateY(-0.45em) rotate(-3deg);
+  }
+}
+
+.me-figure {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.tag {
+  margin-top: -0.2em;
+  padding: 0.3em 0.95em;
+  border-radius: 999px;
+  background: var(--card);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  font-weight: 600;
+}
+
+/* ---------- controls ---------- */
+
+/* Black pill, like "Join Cosmos for free" */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 3.3em;
+  padding: 0 1.5em;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: #fff;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: scale 0.12s;
+}
+
+.pill:active {
+  scale: 0.97;
+}
+
+.pill:disabled {
+  background: var(--chip);
+  color: var(--soft);
+}
+
+.link {
+  background: none;
+  border: 0;
+  color: var(--grey);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  padding: 0.4em;
+  cursor: pointer;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  padding: 0.3em 0.85em;
+  border-radius: 999px;
+  background: var(--chip);
+  font-size: 0.85em;
+  font-weight: 600;
+}
+
+.role-chip::before {
+  content: '';
+  width: 0.55em;
+  height: 0.55em;
+  border-radius: 50%;
+  background: var(--team);
+}
+
+/* White card in a soft ring, like the Cosmos search box */
+.ring {
+  padding: 0.3em;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.45);
+  border: 1px solid var(--line);
+}
+
+.join-form {
+  width: 100%;
+  display: grid;
+  gap: 0.7em;
+  margin-top: 0.4em;
+}
+
+.join-form input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.85em 1.2em;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  font-size: 1.1em;
+  text-align: center;
+  outline: none;
+}
+
+.join-form input:focus {
+  border-color: var(--soft);
+}
+
+.card {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 1.2em;
+  border-radius: 1.6em;
+  background: var(--card);
+  border: 1px solid var(--line);
+  box-shadow: 0 0.6em 2em rgba(0, 0, 0, 0.05);
+  text-align: left;
+  display: grid;
+  gap: 0.8em;
+  animation: rise 0.35s ease-out;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    translate: 0 0.6em;
+  }
+}
+
+/* ---------- join: how to play ---------- */
+
+.rules {
+  width: 100%;
+  margin-top: 0.6em;
+  text-align: left;
+}
+
+.rules summary {
+  list-style: none;
+  text-align: center;
+  color: var(--grey);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.rules summary::after {
+  content: ' ↓';
+}
+
+.rules[open] summary::after {
+  content: ' ↑';
+}
+
+.rules ol {
+  margin-top: 0.8em;
+  padding: 1em 1.1em 1em 2.2em;
+  border-radius: 1.4em;
+  background: var(--card);
+  border: 1px solid var(--line);
+  display: grid;
+  gap: 0.6em;
+  color: var(--grey);
+}
+
+.rules b {
+  color: var(--ink);
 }
 
 /* ---------- lobby ---------- */
 
-.joined .big {
-  font-size: 1.4rem;
-  margin: 0 0 6px;
+.motion-card {
+  width: 100%;
+  box-sizing: border-box;
+  display: grid;
+  gap: 0.7em;
+  padding: 0.9em 1.1em;
+  border-radius: 1.4em;
+  background: var(--card);
+  border: 1px solid var(--line);
+  font-weight: 500;
 }
 
-.players {
+.motion-card.ok {
+  color: var(--green);
+}
+
+.motion-card.needed {
+  border-color: var(--ink);
+}
+
+.people {
   list-style: none;
   padding: 0;
-  margin: 16px 0;
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: 8px;
+  gap: 0.4em;
 }
 
-.players li {
-  background: var(--panel-2);
+.people li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+  padding: 0.2em 0.8em 0.2em 0.25em;
   border-radius: 999px;
-  padding: 6px 14px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  font-weight: 500;
 }
 
-.players li.me {
-  background: var(--accent);
-  color: #000;
+.people img {
+  width: 1.7em;
+  height: 1.7em;
+}
+
+.people li.me {
+  border-color: var(--ink);
+  font-weight: 700;
+}
+
+.people li.not-ready {
+  opacity: 0.45;
+}
+
+.left-out {
+  padding: 0.8em 1em;
+  border-radius: 1.2em;
+  background: #fff4e5;
+  color: #8a4b00;
+}
+
+/* ---------- game ---------- */
+
+.game {
+  gap: 0.8em;
+}
+
+/* What you do right now: your Kodee, one big word in your team colour, one line */
+.hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25em;
+  margin-top: 0.4em;
+}
+
+.game-kodee {
+  width: 8.5em;
+  animation: bob 3.2s ease-in-out infinite;
+}
+
+/* Standing still: your Kodee goes blurry and stops, like on the booth */
+.hero.freeze .game-kodee,
+.hero.wait .game-kodee {
+  width: 5.5em;
+  animation: none;
+  filter: blur(4px) drop-shadow(0 0.5em 0.7em rgba(40, 30, 80, 0.16));
+}
+
+.action {
+  font-size: 3.6em;
+  font-weight: 700;
+  letter-spacing: -0.055em;
+  line-height: 1;
+  color: var(--team);
+}
+
+.hero.freeze .action,
+.hero.wait .action {
+  font-size: 2.6em;
+}
+
+.motion-status {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.55em 1em;
+  border-radius: 999px;
+  background: var(--chip);
+  font-size: 0.9em;
   font-weight: 600;
 }
 
-.connection {
-  color: var(--warn);
+.motion-status:empty {
+  display: none;
 }
 
-/* ---------- rules ---------- */
-
-.rules-title {
-  margin-top: 32px;
-  font-size: 1.2rem;
+.motion-status.warned {
+  background: #fde8e8;
+  color: var(--red);
 }
 
-.steps {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-  display: grid;
-  gap: 10px;
-  text-align: left;
-  counter-reset: step;
-}
-
-.steps li {
-  display: grid;
-  gap: 4px;
-  padding-left: 56px;
-  position: relative;
-}
-
-.steps li::before {
-  counter-increment: step;
-  content: counter(step);
-  position: absolute;
-  left: 16px;
-  top: 18px;
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  background: var(--accent);
-  color: #000;
+/* Quiz */
+.q-text {
+  font-size: 1.35em;
   font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+}
+
+.q-code {
+  margin: 0;
+  padding: 0.8em 0.9em;
+  border-radius: 0.9em;
+  background: #f0eee9;
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 0.85em;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  overflow-x: auto;
+}
+
+.choices {
+  display: grid;
+  gap: 0.55em;
+}
+
+.choice {
+  display: flex;
+  align-items: center;
+  gap: 0.7em;
+  min-height: 3.4em;
+  padding: 0.55em 1em 0.55em 0.55em;
+  border-radius: 1.7em;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  text-align: left;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    scale 0.12s,
+    background 0.2s;
+}
+
+.choice:active {
+  scale: 0.98;
+  background: var(--chip);
+}
+
+.q-letter {
+  flex: none;
+  width: 2.1em;
+  height: 2.1em;
   display: grid;
   place-items: center;
+  border-radius: 50%;
+  background: var(--card);
+  border: 1px solid var(--line);
+  font-size: 0.85em;
+  font-weight: 700;
 }
 
-/* ---------- in game ---------- */
-
-:root {
-  --hider: #ff318c;
-  --seeker: #087cfa;
+.reward {
+  color: var(--grey);
+  font-size: 0.88em;
 }
 
-.big {
-  font-size: 1.4rem;
-  margin: 0 0 6px;
+/* Answered: the right answer lights up in your team colour, a wrong pick fades */
+.choice:disabled {
+  opacity: 0.45;
 }
 
-#game-view:not([hidden]) {
-  display: grid;
-  gap: 12px;
+.choice.right {
+  opacity: 1;
+  background: color-mix(in srgb, var(--team) 14%, var(--card));
+  border-color: var(--team);
+  animation: pulse 0.5s ease-out;
 }
 
-.role-card {
-  border-radius: 16px;
-  padding: 20px;
+.choice.right .q-letter {
+  background: var(--team);
+  border-color: var(--team);
   color: #fff;
 }
 
-.role-card.hider {
-  background: var(--hider);
+.choice.picked {
+  opacity: 0.45;
+  text-decoration: line-through;
 }
 
-.role-card.seeker {
-  background: var(--seeker);
+@keyframes pulse {
+  40% {
+    scale: 1.03;
+  }
 }
 
-.role-label {
-  margin: 0;
-  opacity: 0.85;
+/* Hider's own code: always on screen, ready to be scanned */
+.my-code {
+  justify-items: center;
+  text-align: center;
+  gap: 0.3em;
 }
 
-.role-name {
-  font-size: 2.6rem;
+#code-qr {
+  width: 13em !important;
+  height: 13em !important;
+}
+
+.big-code {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 2.2em;
   font-weight: 700;
-  letter-spacing: 0.05em;
-  margin: 0;
+  letter-spacing: 0.2em;
 }
 
-.role-goal {
-  margin: 4px 0 0;
+/* Seeker catching */
+#reader {
+  width: 100%;
+  border-radius: 1.2em;
+  overflow: hidden;
 }
 
-.phase {
-  border: 3px solid transparent;
-}
-
-.phase.hide {
-  border-color: var(--hider);
-}
-
-.phase.seek {
-  border-color: var(--seeker);
-}
-
-.phase-head {
+.code-form {
   display: flex;
-  justify-content: space-between;
-  align-items: center;
+  gap: 0.5em;
 }
 
-.timer {
-  font-size: 2rem;
+.code-form input {
+  flex: 1;
+  min-width: 0;
+  padding: 0.8em 1.1em;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  text-transform: uppercase;
+  letter-spacing: 0.15em;
+  outline: none;
 }
 
-.timer.urgent {
-  color: #ff4d4d;
+.code-form button {
+  padding: 0 1.3em;
+  border-radius: 999px;
+  border: 1px solid var(--ink);
+  background: var(--card);
+  font-weight: 600;
+  cursor: pointer;
 }
 
-.phase-name {
-  font-size: 3rem;
-  font-weight: 700;
-  margin: 4px 0;
+.catch-msg:empty {
+  display: none;
 }
 
-.phase.hide .phase-name {
-  color: var(--hider);
+.catch-msg {
+  font-weight: 600;
 }
 
-.phase.seek .phase-name {
-  color: var(--seeker);
+.catch-msg.good {
+  color: var(--green);
 }
 
-.instruction {
-  font-size: 1.2rem;
-  margin: 0 0 8px;
+.catch-msg.bad {
+  color: var(--red);
 }
 
 /* ---------- result ---------- */
-
-.winner {
-  font-size: 2.6rem;
-  font-weight: 700;
-  margin: 0 0 8px;
-}
 
 .winner.hider {
   color: var(--hider);
@@ -265,474 +683,388 @@ button.link {
   color: var(--seeker);
 }
 
-a.button {
-  display: block;
-  font-weight: 600;
-  border-radius: 12px;
-  padding: 14px 20px;
-  text-decoration: none;
-  margin: 12px 0;
-}
-
-a.button.primary {
-  background: var(--accent);
-  color: #000;
-}
-
-/* ---------- quiz ---------- */
-
-.quiz {
-  text-align: left;
-}
-
-.quiz-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 8px;
-}
-
-.category {
-  font-size: 0.75rem;
+.my-result {
+  font-size: 1.3em;
   font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: var(--warn);
 }
 
-.score {
-  color: var(--muted);
-}
-
-.q-text {
-  font-size: 1.2rem;
-  font-weight: 600;
-  margin: 0 0 12px;
-}
-
-.code {
-  background: #0c0c10;
-  border: 1px solid #3a3a44;
-  border-radius: 10px;
-  padding: 12px;
-  margin: 0 0 12px;
-  overflow-x: auto;
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 0.85rem;
-  line-height: 1.5;
-}
-
-.choices {
-  display: grid;
-  gap: 8px;
-}
-
-button.choice {
-  text-align: left;
-  font-weight: 400;
-  width: 100%;
-}
-
-button.choice:disabled {
-  opacity: 0.6;
-}
-
-button.choice.correct {
-  background: #21d789;
-  color: #000;
-  opacity: 1;
-  font-weight: 600;
-}
-
-button.choice.wrong {
-  background: #ff4d4d;
-  color: #fff;
-  opacity: 1;
-}
-
-.feedback {
-  margin-top: 12px;
-}
-
-.verdict {
-  font-weight: 700;
-  margin: 0 0 8px;
-}
-
-.verdict.good {
-  color: #21d789;
-}
-
-.verdict.bad {
-  color: #ff4d4d;
-}
-
-.fact {
-  background: var(--panel-2);
-  border-radius: 10px;
-  padding: 12px;
-  margin: 0 0 12px;
-}
-
-#q-next {
-  width: 100%;
-}
-
-/* ---------- compact layout while playing ---------- */
-/* Keeps role, phase and timer small so the question is visible without scrolling. */
-
-body.in-game .welcome {
-  padding-top: 12px;
-}
-
-body.in-game .eyebrow,
-body.in-game .title {
-  display: none;
-}
-
-body.in-game .role-card {
-  display: flex;
-  align-items: baseline;
-  justify-content: center;
-  gap: 8px;
-  padding: 8px 14px;
-  border-radius: 12px;
-}
-
-body.in-game .role-label {
-  font-size: 0.9rem;
-}
-
-body.in-game .role-name {
-  font-size: 1.4rem;
-}
-
-body.in-game .role-goal {
-  display: none;
-}
-
-body.in-game .phase {
-  padding: 10px 14px;
-  display: grid;
-  grid-template-columns: auto 1fr auto;
-  grid-template-areas:
-    'name round timer'
-    'instr instr instr';
-  align-items: center;
-  column-gap: 12px;
-  text-align: left;
-}
-
-body.in-game .phase-head {
-  display: contents;
-}
-
-body.in-game #round {
-  grid-area: round;
-  font-size: 0.85rem;
-}
-
-body.in-game .timer {
-  grid-area: timer;
-  font-size: 1.6rem;
-}
-
-body.in-game .phase-name {
-  grid-area: name;
-  font-size: 1.8rem;
-  margin: 0;
-}
-
-body.in-game .instruction {
-  grid-area: instr;
-  font-size: 0.95rem;
-  margin: 4px 0 0;
-}
-
-body.in-game #game-view:not([hidden]) {
-  gap: 8px;
-}
-
-/* ---------- one question per turn + early release ---------- */
-
-.reward {
-  margin: 0 0 8px;
-  font-size: 0.9rem;
-  color: #21d789;
-}
-
-.answer-card {
-  text-align: left;
-}
-
-.a-detail {
-  margin: 0 0 10px;
-  color: var(--muted);
-}
-
-.release {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-  background: var(--panel-2);
-  border-radius: 12px;
-  padding: 12px 16px;
-  font-weight: 600;
-}
-
-.release-timer {
-  font-size: 1.8rem;
-}
-
-.release.free {
-  background: #21d789;
-  color: #000;
-  justify-content: center;
-  font-size: 1.3rem;
-  animation: pulse 1s ease-in-out infinite;
-}
-
-@keyframes pulse {
-  50% {
-    transform: scale(1.03);
-  }
-}
-
-/* ---------- motion check ---------- */
-
-.motion-status {
-  margin: 6px 0 0;
-  font-size: 0.85rem;
-  color: var(--muted);
-}
-
-body.in-game .motion-status {
-  grid-column: 1 / -1;
-}
-
-.motion-status.warned {
-  color: var(--warn);
-  font-weight: 600;
-}
-
-.motion-enable {
-  grid-column: 1 / -1;
-  margin-top: 8px;
-  width: 100%;
-}
-
-.overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 10;
-  display: grid;
-  place-items: center;
-  padding: 24px;
+.connection {
+  margin-top: 1em;
   text-align: center;
+  color: var(--soft);
 }
 
-.warning-overlay {
-  background: rgba(253, 182, 13, 0.95);
-  color: #000;
-}
-
-.dq-overlay {
-  background: rgba(200, 20, 40, 0.97);
-  color: #fff;
-}
-
-.overlay-box {
-  max-width: 420px;
-  font-size: 1.15rem;
-}
-
-.overlay-box h2 {
-  font-size: 2.2rem;
-}
-
-.overlay-icon {
-  font-size: 4rem;
-  margin: 0;
-}
-
-.warning-overlay button {
-  background: #000;
-  color: #fff;
-  width: 100%;
-  margin-top: 12px;
-}
-
-.dq-overlay .muted {
-  color: rgba(255, 255, 255, 0.75);
-}
-
-/* ---------- motion check required to play ---------- */
-
-.motion-card {
-  border-radius: 12px;
-  padding: 12px 14px;
-  margin: 12px 0;
-  text-align: left;
-}
-
-.motion-card p {
-  margin: 0;
-}
-
-.motion-card.ok {
-  background: rgba(33, 215, 137, 0.15);
-  color: #21d789;
-}
-
-.motion-card.needed {
-  background: rgba(253, 182, 13, 0.15);
-  color: var(--warn);
-}
-
-.motion-card button {
-  width: 100%;
-  margin-top: 10px;
-}
-
-.players li.not-ready {
-  opacity: 0.5;
-}
-
-.left-out {
-  color: var(--warn);
-}
-
-/* ---------- notices about other players ---------- */
+/* ---------- toasts ---------- */
 
 .toasts {
   position: fixed;
-  top: calc(8px + env(safe-area-inset-top));
-  left: 8px;
-  right: 8px;
-  z-index: 20;
+  z-index: 30;
+  top: calc(4em + env(safe-area-inset-top));
+  left: 1em;
+  right: 1em;
   display: grid;
-  gap: 6px;
-  pointer-events: none; /* never block answering */
+  gap: 0.4em;
+  pointer-events: none;
 }
 
 .toast {
-  max-width: 520px;
-  margin: 0 auto;
-  width: 100%;
-  border-radius: 12px;
-  padding: 12px 14px;
+  justify-self: center;
+  max-width: 100%;
+  padding: 0.6em 1.1em;
+  border-radius: 1.4em;
+  background: var(--card);
+  border: 1px solid var(--line);
+  box-shadow: 0 0.6em 1.8em rgba(0, 0, 0, 0.12);
+  font-size: 0.92em;
   font-weight: 600;
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
-  animation: toast-in 0.3s ease-out;
-  transition: opacity 0.4s, transform 0.4s;
-}
-
-.toast.good {
-  background: #21d789;
-  color: #000;
+  animation: drop 0.3s ease-out;
+  transition: opacity 0.4s;
 }
 
 .toast.bad {
-  background: #c81428;
-  color: #fff;
+  color: var(--red);
+}
+
+.toast.good,
+.toast.catch {
+  color: var(--green);
 }
 
 .toast.leaving {
   opacity: 0;
-  transform: translateY(-10px);
 }
 
-@keyframes toast-in {
+@keyframes drop {
   from {
     opacity: 0;
-    transform: translateY(-20px);
+    translate: 0 -0.5em;
   }
 }
 
-/* ---------- catching ---------- */
+/* ---------- full-screen notices (warning, caught, disqualified) ---------- */
 
-.toast.catch {
-  background: var(--seeker);
-  color: #fff;
-}
-
-.hider-btn {
-  width: 100%;
-  background: var(--hider);
-  color: #fff;
-}
-
-#code-box {
-  text-align: center;
-}
-
-#code-qr {
-  border-radius: 12px;
-}
-
-.big-code {
-  font-size: 2.6rem;
-  letter-spacing: 0.3em;
-  margin: 8px 0 0;
-}
-
-.catcher {
-  box-shadow: inset 0 0 0 3px var(--seeker);
-}
-
-.catcher-title {
-  font-weight: 700;
-  margin: 0 0 10px;
-}
-
-.catcher #scan {
-  width: 100%;
-}
-
-#reader {
-  border-radius: 12px;
-  overflow: hidden;
-  margin-bottom: 10px;
-}
-
-.code-form {
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
   display: flex;
-  gap: 8px;
-  margin-top: 10px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.7em;
+  padding: 2em;
+  text-align: center;
+  background: rgba(245, 244, 242, 0.75);
+  backdrop-filter: blur(22px) saturate(140%);
+  -webkit-backdrop-filter: blur(22px) saturate(140%);
+  animation: rise 0.3s ease-out;
 }
 
-.code-form input {
-  flex: 1;
-  text-transform: uppercase;
-  font-family: 'JetBrains Mono', monospace;
-  letter-spacing: 0.2em;
+.overlay .kodee {
+  width: 9em;
 }
 
-.catch-msg {
-  margin: 10px 0 0;
+.overlay h2 {
+  font-size: 2.2em;
+  font-weight: 700;
+  letter-spacing: -0.04em;
+}
+
+#warning-overlay h2 {
+  color: var(--red);
+}
+
+/* ---------- phase change (same as the booth) ---------- */
+
+.shift {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: rgba(245, 244, 242, 0.6);
+  backdrop-filter: blur(22px) saturate(140%);
+  -webkit-backdrop-filter: blur(22px) saturate(140%);
+  opacity: 0;
+}
+
+.shift.in {
+  animation: fade-in 0.2s ease-out forwards;
+}
+
+.shift.out {
+  animation: fade-out 0.3s ease-in forwards;
+}
+
+@keyframes fade-in {
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes fade-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+.shift-ring {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 80vmin;
+  height: 80vmin;
+  margin: -40vmin 0 0 -40vmin;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--team) 38%, transparent) 0%,
+    transparent 68%
+  );
+}
+
+.shift.in .shift-ring {
+  animation: wave 1s cubic-bezier(0.2, 0.7, 0.3, 1) forwards;
+}
+
+@keyframes wave {
+  from {
+    scale: 0.2;
+  }
+  to {
+    scale: 3;
+    opacity: 0.25;
+  }
+}
+
+.shift-text {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3em;
+  padding: 0 1em;
+  text-align: center;
+  perspective: 30em;
+}
+
+.shift-word {
+  font-size: 5.5em;
+  font-weight: 700;
+  letter-spacing: -0.055em;
+  line-height: 1;
+  color: var(--team);
+}
+
+.shift.in .shift-word {
+  animation: word-in 0.45s cubic-bezier(0.2, 0.8, 0.2, 1.1) backwards;
+}
+
+.shift.out .shift-word {
+  animation: word-out 0.3s ease-in forwards;
+}
+
+@keyframes word-in {
+  from {
+    transform: translateY(45%) rotateX(-75deg);
+    opacity: 0;
+  }
+}
+
+@keyframes word-out {
+  to {
+    transform: scale(1.08);
+    filter: blur(8px);
+    opacity: 0;
+  }
+}
+
+/* ---------- in-game: hide the join extras ---------- */
+
+body.in-game .rules {
+  display: none;
+}
+
+/* ---------- game start: role reveal ---------- */
+
+.reveal {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6em;
+  overflow: hidden;
+  padding: 2em 1em;
+  background: #0d0d0f;
+  color: #fff;
+  text-align: center;
+  opacity: 0;
+}
+
+.reveal.in {
+  animation: fade-in 0.3s ease-out forwards;
+}
+
+.reveal.out {
+  animation: fade-out 0.45s ease-in forwards;
+}
+
+/* Team-coloured light rising behind the team */
+.reveal-glow {
+  position: absolute;
+  left: 50%;
+  bottom: -30vh;
+  width: 150vw;
+  height: 90vh;
+  translate: -50% 0;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--team) 70%, transparent),
+    transparent
+  );
+}
+
+.reveal.in .reveal-glow {
+  animation: glow 1.4s 0.5s ease-out backwards;
+}
+
+@keyframes glow {
+  from {
+    opacity: 0;
+    scale: 0.6;
+  }
+}
+
+.reveal-small {
+  position: relative;
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 1.2em;
   font-weight: 600;
 }
 
-.catch-msg.good {
-  color: #21d789;
+.reveal-word {
+  position: relative;
+  font-size: 5em;
+  font-weight: 700;
+  letter-spacing: -0.055em;
+  line-height: 1;
+  color: var(--team);
 }
 
-.catch-msg.bad {
-  color: #ff4d4d;
+.reveal.in .reveal-small {
+  animation: rise 0.5s 0.15s ease-out backwards;
 }
 
-.caught-overlay {
-  background: rgba(8, 124, 250, 0.96);
+.reveal.in .reveal-word {
+  animation: slam 0.7s 0.4s cubic-bezier(0.2, 0.8, 0.2, 1.1) backwards;
+}
+
+@keyframes slam {
+  from {
+    opacity: 0;
+    scale: 1.6;
+    filter: blur(12px);
+  }
+}
+
+.reveal-team {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 0.3em;
+  margin-top: 1em;
+}
+
+.reveal-team figure {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2em;
+  animation: rise 0.5s ease-out backwards;
+}
+
+.reveal-team img {
+  width: 4.2em;
+  height: auto;
+  filter: drop-shadow(0 0.6em 1em rgba(0, 0, 0, 0.5));
+}
+
+.reveal-team .mine img {
+  width: 7em;
+}
+
+.reveal-team figcaption {
+  max-width: 6em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.8em;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.75);
+}
+
+.reveal-team .mine figcaption {
   color: #fff;
+  font-size: 1em;
 }
 
-.caught-overlay .muted {
-  color: rgba(255, 255, 255, 0.8);
+.reveal-goal {
+  position: relative;
+  margin-top: 0.6em;
+  font-size: 1.15em;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.85);
+  animation: rise 0.5s 1.5s ease-out backwards;
 }
 
-.code-form input::placeholder {
-  text-transform: none;
-  letter-spacing: normal;
-  font-family: 'JetBrains Sans', system-ui, sans-serif;
+/* ---------- in a game: everything coloured is YOUR team's colour ---------- */
+
+body.in-game .pill {
+  background: var(--team);
+}
+
+body.in-game .timer,
+body.in-game .timer.urgent,
+body.in-game .catch-msg.good,
+body.in-game .catch-msg.bad,
+body.in-game .motion-status.warned,
+body.in-game .toast.good,
+body.in-game .toast.bad,
+body.in-game .toast.catch,
+body.in-game #warning-overlay h2 {
+  color: var(--team);
+}
+
+body.in-game .motion-status.warned {
+  background: color-mix(in srgb, var(--team) 12%, transparent);
+}
+
+body.in-game .code-form button {
+  border-color: var(--team);
+  color: var(--team);
+}
+
+/* Seeker on the move: "Found someone?" fits on one line */
+.hero.seek .action {
+  font-size: 2.6em;
+}
+
+/* The catcher is just the scan button (and the camera while scanning) */
+.catcher {
+  width: 100%;
+  display: grid;
+  gap: 0.8em;
+}
+
+.code-form[hidden] {
+  display: none;
 }

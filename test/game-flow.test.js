@@ -141,3 +141,45 @@ test('there are no points anywhere', () => {
   const text = JSON.stringify([g.publicState(), g.viewFor('p0')]);
   assert.ok(!/score|points/i.test(text));
 });
+
+test('the phase clock starts only after the transition', () => {
+  const saved = [config.startIntroSeconds, config.phaseIntroSeconds];
+  config.startIntroSeconds = 7;
+  config.phaseIntroSeconds = 6;
+  try {
+    const g = new Game();
+    for (let i = 0; i < config.minPlayers; i++) {
+      g.join(`p${i}`, `P${i}`);
+      g.setMotionReady(`p${i}`, true);
+    }
+    g.start();
+    const s = g.publicState();
+    assert.equal(s.phaseStartsAt, Date.now() + 7000);
+    assert.equal(s.phaseEndsAt, s.phaseStartsAt + HIDE);
+    mock.timers.tick(7000 + HIDE - 1);
+    assert.equal(g.phase, 'hide'); // the full hide time still runs after the intro
+    mock.timers.tick(1);
+    assert.equal(g.phase, 'seek');
+    assert.equal(g.publicState().phaseStartsAt, Date.now() + 6000);
+  } finally {
+    [config.startIntroSeconds, config.phaseIntroSeconds] = saved;
+  }
+});
+
+test('screens learn how long the next phase is, so an early mover\'s clock runs straight through', () => {
+  const g = new Game();
+  for (let i = 0; i < config.minPlayers; i++) {
+    g.join(`p${i}`, `P${i}`);
+    g.setMotionReady(`p${i}`, true);
+  }
+  g.start();
+  assert.equal(g.publicState().nextPhaseSeconds, config.seekSeconds);
+  g.skipPhase(); // → SEEK
+  assert.equal(g.publicState().nextPhaseSeconds, config.hideSeconds);
+  for (let r = 1; r < config.rounds; r++) {
+    g.skipPhase();
+    g.skipPhase();
+  }
+  assert.equal(g.phase, 'seek');
+  assert.equal(g.publicState().nextPhaseSeconds, null); // last phase
+});

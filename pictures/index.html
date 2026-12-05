@@ -1,0 +1,546 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hide &amp; Seek: picture gallery</title>
+<style>
+@font-face { font-family: 'JetBrains Sans'; src: url('../public/fonts/JetBrainsSans-Regular.woff2'); }
+body { margin: 0; padding: 32px; background: #0c0c10; color: #f2f2f5; font-family: 'JetBrains Sans', system-ui, sans-serif; }
+h1 { margin: 0 0 4px; } h2 { margin: 40px 0 4px; } h2 small { color: #9a9aa8; font-size: 0.6em; font-weight: 400; }
+.intro, .note { color: #9a9aa8; margin: 0 0 16px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 14px; }
+figure { margin: 0; background: #19191f; border-radius: 14px; padding: 10px; position: relative; }
+.num { position: absolute; top: 8px; left: 8px; background: #ff318c; color: #fff; font-weight: 700; border-radius: 999px; padding: 2px 9px; font-size: 0.85rem; z-index: 1; }
+.pic { display: grid; place-items: center; height: 150px; border-radius: 10px;
+  background: repeating-conic-gradient(#24242c 0% 25%, #1c1c22 0% 50%) 50% / 16px 16px; }
+.pic img { max-width: 92%; max-height: 92%; }
+figcaption { font-size: 0.75rem; color: #9a9aa8; margin-top: 8px; word-break: break-all; }
+figcaption code { color: #f2f2f5; } a { color: #fdb60d; }
+.warn { background: #c81428; color: #fff; border-radius: 6px; padding: 0 6px; }
+.toggle { position: fixed; top: 16px; right: 16px; }
+body.light .pic { background: #fff; }
+</style></head><body>
+<button class="toggle" onclick="document.body.classList.toggle('light')">Toggle light/dark background</button>
+<h1>Hide &amp; Seek: picture gallery</h1>
+<p class="intro">119 pictures. Tell Claude the numbers you want (e.g. “#3 on the booth, #74 on the caught screen”). Click a picture to open it full size.
+Logos must be used unaltered and in their original colours (JetBrains brand rules). See SOURCES.md.</p>
+<section>
+<h2>JetBrains company logo <small>7 pictures</small></h2>
+<p class="note">Official, from github.com/JetBrains/logos</p>
+<div class="grid"><figure>
+  <div class="num">#1</div>
+  <a class="pic" href="01-jetbrains-logo/icon-512.png" target="_blank"><img src="01-jetbrains-logo/icon-512.png" alt="icon-512.png" loading="lazy"></a>
+  <figcaption><code>01-jetbrains-logo/icon-512.png</code><br>16 KB </figcaption>
+</figure><figure>
+  <div class="num">#2</div>
+  <a class="pic" href="01-jetbrains-logo/icon.svg" target="_blank"><img src="01-jetbrains-logo/icon.svg" alt="icon.svg" loading="lazy"></a>
+  <figcaption><code>01-jetbrains-logo/icon.svg</code><br>1 KB </figcaption>
+</figure><figure>
+  <div class="num">#3</div>
+  <a class="pic" href="01-jetbrains-logo/jetbrains-blackandwhite.svg" target="_blank"><img src="01-jetbrains-logo/jetbrains-blackandwhite.svg" alt="jetbrains-blackandwhite.svg" loading="lazy"></a>
+  <figcaption><code>01-jetbrains-logo/jetbrains-blackandwhite.svg</code><br>4 KB </figcaption>
+</figure><figure>
+  <div class="num">#4</div>
+  <a class="pic" href="01-jetbrains-logo/jetbrains-particle.svg" target="_blank"><img src="01-jetbrains-logo/jetbrains-particle.svg" alt="jetbrains-particle.svg" loading="lazy"></a>
+  <figcaption><code>01-jetbrains-logo/jetbrains-particle.svg</code><br>1 KB </figcaption>
+</figure><figure>
+  <div class="num">#5</div>
+  <a class="pic" href="01-jetbrains-logo/jetbrains-simple.svg" target="_blank"><img src="01-jetbrains-logo/jetbrains-simple.svg" alt="jetbrains-simple.svg" loading="lazy"></a>
+  <figcaption><code>01-jetbrains-logo/jetbrains-simple.svg</code><br>3 KB </figcaption>
+</figure><figure>
+  <div class="num">#6</div>
+  <a class="pic" href="01-jetbrains-logo/jetbrains-white.svg" target="_blank"><img src="01-jetbrains-logo/jetbrains-white.svg" alt="jetbrains-white.svg" loading="lazy"></a>
+  <figcaption><code>01-jetbrains-logo/jetbrains-white.svg</code><br>4 KB </figcaption>
+</figure><figure>
+  <div class="num">#7</div>
+  <a class="pic" href="01-jetbrains-logo/jetbrains.svg" target="_blank"><img src="01-jetbrains-logo/jetbrains.svg" alt="jetbrains.svg" loading="lazy"></a>
+  <figcaption><code>01-jetbrains-logo/jetbrains.svg</code><br>4 KB </figcaption>
+</figure></div>
+</section>
+<section>
+<h2>JetBrains IDE icons <small>22 pictures</small></h2>
+<p class="note">Official, from github.com/JetBrains/logos. Icon + white text logo for dark backgrounds</p>
+<div class="grid"><figure>
+  <div class="num">#8</div>
+  <a class="pic" href="02-ide-icons/clion-text-white.svg" target="_blank"><img src="02-ide-icons/clion-text-white.svg" alt="clion-text-white.svg" loading="lazy"></a>
+  <figcaption><code>02-ide-icons/clion-text-white.svg</code><br>4 KB </figcaption>
+</figure><figure>
+  <div class="num">#9</div>
+  <a class="pic" href="02-ide-icons/clion.svg" target="_blank"><img src="02-ide-icons/clion.svg" alt="clion.svg" loading="lazy"></a>
+  <figcaption><code>02-ide-icons/clion.svg</code><br>2 KB </figcaption>
+</figure><figure>
+  <div class="num">#10</div>
+  <a class="pic" href="02-ide-icons/datagrip-text-white.svg" target="_blank"><img src="02-ide-icons/datagrip-text-white.svg" alt="datagrip-text-white.svg" loading="lazy"></a>
+  <figcaption><code>02-ide-icons/datagrip-text-white.svg</code><br>6 KB </figcaption>
+</figure><figure>
+  <div class="num">#11</div>
+  <a class="pic" href="02-ide-icons/datagrip.svg" target="_blank"><img src="02-ide-icons/datagrip.svg" alt="datagrip.svg" loading="lazy"></a>
+  <figcaption><code>02-ide-icons/datagrip.svg</code><br>2 KB </figcaption>
+</figure><figure>
+  <div class="num">#12</div>
+  <a class="pic" href="02-ide-icons/dataspell-text-white.svg" target="_blank"><img src="02-ide-icons/dataspell-text-white.svg" alt="dataspell-text-white.svg" loading="lazy"></a>
+  <figcaption><code>02-ide-icons/dataspell-text-white.svg</code><br>7 KB </figcaption>
+</figure><figure>
+  <div class="num">#13</div>
+  <a class="pic" href="02-ide-icons/dataspell.svg" target="_blank"><img src="02-ide-icons/dataspell.svg" alt="dataspell.svg" loading="lazy"></a>
+  <figcaption><code>02-ide-icons/dataspell.svg</code><br>3 KB </figcaption>
+</figure><figure>
+  <div class="num">#14</div>
+  <a class="pic" href="02-ide-icons/goland-text-white.svg" target="_blank"><img src="02-ide-icons/goland-text-white.svg" alt="goland-text-white.svg" loading="lazy"></a>
+  <figcaption><code>02-ide-icons/goland-text-white.svg</code><br>6 KB </figcaption>
+</figure><figure>
+  <div class="num">#15</div>
+  <a class="pic" href="02-ide-icons/goland.svg" target="_blank"><img src="02-ide-icons/goland.svg" alt="goland.svg" loading="lazy"></a>
+  <figcaption><code>02-ide-icons/goland.svg</code><br>3 KB </figcaption>
+</figure><figure>
+  <div class="num">#16</div>
+  <a class="pic" href="02-ide-icons/intellij-idea-text-white.svg" target="_blank"><img src="02-ide-icons/intellij-idea-text-white.svg" alt="intellij-idea-text-white.svg" loading="lazy"></a>
+  <figcaption><code>02-ide-icons/intellij-idea-text-white.svg</code><br>3 KB </figcaption>
+</figure><figure>
+  <div class="num">#17</div>
+  <a class="pic" href="02-ide-icons/intellij-idea.svg" target="_blank"><img src="02-ide-icons/intellij-idea.svg" alt="intellij-idea.svg" loading="lazy"></a>
+  <figcaption><code>02-ide-icons/intellij-idea.svg</code><br>1 KB </figcaption>
+</figure><figure>
+  <div class="num">#18</div>
+  <a class="pic" href="02-ide-icons/phpstorm-text-white.svg" target="_blank"><img src="02-ide-icons/phpstorm-text-white.svg" alt="phpstorm-text-white.svg" loading="lazy"></a>
+  <figcaption><code>02-ide-icons/phpstorm-text-white.svg</code><br>8 KB </figcaption>
+</figure><figure>
+  <div class="num">#19</div>
+  <a class="pic" href="02-ide-icons/phpstorm.svg" target="_blank"><img src="02-ide-icons/phpstorm.svg" alt="phpstorm.svg" loading="lazy"></a>
+  <figcaption><code>02-ide-icons/phpstorm.svg</code><br>3 KB </figcaption>
+</figure><figure>
+  <div class="num">#20</div>
+  <a class="pic" href="02-ide-icons/pycharm-text-white.svg" target="_blank"><img src="02-ide-icons/pycharm-text-white.svg" alt="pycharm-text-white.svg" loading="lazy"></a>
+  <figcaption><code>02-ide-icons/pycharm-text-white.svg</code><br>6 KB </figcaption>
+</figure><figure>
+  <div class="num">#21</div>
+  <a class="pic" href="02-ide-icons/pycharm.svg" target="_blank"><img src="02-ide-icons/pycharm.svg" alt="pycharm.svg" loading="lazy"></a>
+  <figcaption><code>02-ide-icons/pycharm.svg</code><br>2 KB </figcaption>
+</figure><figure>
+  <div class="num">#22</div>
+  <a class="pic" href="02-ide-icons/rider-text-white.svg" target="_blank"><img src="02-ide-icons/rider-text-white.svg" alt="rider-text-white.svg" loading="lazy"></a>
+  <figcaption><code>02-ide-icons/rider-text-white.svg</code><br>4 KB </figcaption>
+</figure><figure>
+  <div class="num">#23</div>
+  <a class="pic" href="02-ide-icons/rider.svg" target="_blank"><img src="02-ide-icons/rider.svg" alt="rider.svg" loading="lazy"></a>
+  <figcaption><code>02-ide-icons/rider.svg</code><br>2 KB </figcaption>
+</figure><figure>
+  <div class="num">#24</div>
+  <a class="pic" href="02-ide-icons/rubymine-text-white.svg" target="_blank"><img src="02-ide-icons/rubymine-text-white.svg" alt="rubymine-text-white.svg" loading="lazy"></a>
+  <figcaption><code>02-ide-icons/rubymine-text-white.svg</code><br>5 KB </figcaption>
+</figure><figure>
+  <div class="num">#25</div>
+  <a class="pic" href="02-ide-icons/rubymine.svg" target="_blank"><img src="02-ide-icons/rubymine.svg" alt="rubymine.svg" loading="lazy"></a>
+  <figcaption><code>02-ide-icons/rubymine.svg</code><br>2 KB </figcaption>
+</figure><figure>
+  <div class="num">#26</div>
+  <a class="pic" href="02-ide-icons/rustrover-text-white.svg" target="_blank"><img src="02-ide-icons/rustrover-text-white.svg" alt="rustrover-text-white.svg" loading="lazy"></a>
+  <figcaption><code>02-ide-icons/rustrover-text-white.svg</code><br>6 KB </figcaption>
+</figure><figure>
+  <div class="num">#27</div>
+  <a class="pic" href="02-ide-icons/rustrover.svg" target="_blank"><img src="02-ide-icons/rustrover.svg" alt="rustrover.svg" loading="lazy"></a>
+  <figcaption><code>02-ide-icons/rustrover.svg</code><br>2 KB </figcaption>
+</figure><figure>
+  <div class="num">#28</div>
+  <a class="pic" href="02-ide-icons/webstorm-text-white.svg" target="_blank"><img src="02-ide-icons/webstorm-text-white.svg" alt="webstorm-text-white.svg" loading="lazy"></a>
+  <figcaption><code>02-ide-icons/webstorm-text-white.svg</code><br>6 KB </figcaption>
+</figure><figure>
+  <div class="num">#29</div>
+  <a class="pic" href="02-ide-icons/webstorm.svg" target="_blank"><img src="02-ide-icons/webstorm.svg" alt="webstorm.svg" loading="lazy"></a>
+  <figcaption><code>02-ide-icons/webstorm.svg</code><br>2 KB </figcaption>
+</figure></div>
+</section>
+<section>
+<h2>Other JetBrains tools <small>25 pictures</small></h2>
+<p class="note">Official: Junie, JetBrains AI, Mellum, JetBrains Mono, TeamCity, YouTrack, Qodana, Toolbox…</p>
+<div class="grid"><figure>
+  <div class="num">#30</div>
+  <a class="pic" href="03-jetbrains-tools/ai.svg" target="_blank"><img src="03-jetbrains-tools/ai.svg" alt="ai.svg" loading="lazy"></a>
+  <figcaption><code>03-jetbrains-tools/ai.svg</code><br>1 KB </figcaption>
+</figure><figure>
+  <div class="num">#31</div>
+  <a class="pic" href="03-jetbrains-tools/code-with-me.svg" target="_blank"><img src="03-jetbrains-tools/code-with-me.svg" alt="code-with-me.svg" loading="lazy"></a>
+  <figcaption><code>03-jetbrains-tools/code-with-me.svg</code><br>1 KB </figcaption>
+</figure><figure>
+  <div class="num">#32</div>
+  <a class="pic" href="03-jetbrains-tools/datalore-text-white.svg" target="_blank"><img src="03-jetbrains-tools/datalore-text-white.svg" alt="datalore-text-white.svg" loading="lazy"></a>
+  <figcaption><code>03-jetbrains-tools/datalore-text-white.svg</code><br>6 KB </figcaption>
+</figure><figure>
+  <div class="num">#33</div>
+  <a class="pic" href="03-jetbrains-tools/datalore.svg" target="_blank"><img src="03-jetbrains-tools/datalore.svg" alt="datalore.svg" loading="lazy"></a>
+  <figcaption><code>03-jetbrains-tools/datalore.svg</code><br>2 KB </figcaption>
+</figure><figure>
+  <div class="num">#34</div>
+  <a class="pic" href="03-jetbrains-tools/grazie.svg" target="_blank"><img src="03-jetbrains-tools/grazie.svg" alt="grazie.svg" loading="lazy"></a>
+  <figcaption><code>03-jetbrains-tools/grazie.svg</code><br>8 KB </figcaption>
+</figure><figure>
+  <div class="num">#35</div>
+  <a class="pic" href="03-jetbrains-tools/jetbrains-academy-text-white.svg" target="_blank"><img src="03-jetbrains-tools/jetbrains-academy-text-white.svg" alt="jetbrains-academy-text-white.svg" loading="lazy"></a>
+  <figcaption><code>03-jetbrains-tools/jetbrains-academy-text-white.svg</code><br>8 KB </figcaption>
+</figure><figure>
+  <div class="num">#36</div>
+  <a class="pic" href="03-jetbrains-tools/jetbrains-academy.svg" target="_blank"><img src="03-jetbrains-tools/jetbrains-academy.svg" alt="jetbrains-academy.svg" loading="lazy"></a>
+  <figcaption><code>03-jetbrains-tools/jetbrains-academy.svg</code><br>1 KB </figcaption>
+</figure><figure>
+  <div class="num">#37</div>
+  <a class="pic" href="03-jetbrains-tools/junie-text.svg" target="_blank"><img src="03-jetbrains-tools/junie-text.svg" alt="junie-text.svg" loading="lazy"></a>
+  <figcaption><code>03-jetbrains-tools/junie-text.svg</code><br>3 KB </figcaption>
+</figure><figure>
+  <div class="num">#38</div>
+  <a class="pic" href="03-jetbrains-tools/junie.svg" target="_blank"><img src="03-jetbrains-tools/junie.svg" alt="junie.svg" loading="lazy"></a>
+  <figcaption><code>03-jetbrains-tools/junie.svg</code><br>1 KB </figcaption>
+</figure><figure>
+  <div class="num">#39</div>
+  <a class="pic" href="03-jetbrains-tools/marketplace-text-white.svg" target="_blank"><img src="03-jetbrains-tools/marketplace-text-white.svg" alt="marketplace-text-white.svg" loading="lazy"></a>
+  <figcaption><code>03-jetbrains-tools/marketplace-text-white.svg</code><br>9 KB </figcaption>
+</figure><figure>
+  <div class="num">#40</div>
+  <a class="pic" href="03-jetbrains-tools/marketplace.svg" target="_blank"><img src="03-jetbrains-tools/marketplace.svg" alt="marketplace.svg" loading="lazy"></a>
+  <figcaption><code>03-jetbrains-tools/marketplace.svg</code><br>1 KB </figcaption>
+</figure><figure>
+  <div class="num">#41</div>
+  <a class="pic" href="03-jetbrains-tools/mellum.svg" target="_blank"><img src="03-jetbrains-tools/mellum.svg" alt="mellum.svg" loading="lazy"></a>
+  <figcaption><code>03-jetbrains-tools/mellum.svg</code><br>1 KB </figcaption>
+</figure><figure>
+  <div class="num">#42</div>
+  <a class="pic" href="03-jetbrains-tools/mono.svg" target="_blank"><img src="03-jetbrains-tools/mono.svg" alt="mono.svg" loading="lazy"></a>
+  <figcaption><code>03-jetbrains-tools/mono.svg</code><br>3 KB </figcaption>
+</figure><figure>
+  <div class="num">#43</div>
+  <a class="pic" href="03-jetbrains-tools/mps-text.svg" target="_blank"><img src="03-jetbrains-tools/mps-text.svg" alt="mps-text.svg" loading="lazy"></a>
+  <figcaption><code>03-jetbrains-tools/mps-text.svg</code><br>1 KB </figcaption>
+</figure><figure>
+  <div class="num">#44</div>
+  <a class="pic" href="03-jetbrains-tools/mps.svg" target="_blank"><img src="03-jetbrains-tools/mps.svg" alt="mps.svg" loading="lazy"></a>
+  <figcaption><code>03-jetbrains-tools/mps.svg</code><br>2 KB </figcaption>
+</figure><figure>
+  <div class="num">#45</div>
+  <a class="pic" href="03-jetbrains-tools/qodana-text-white.svg" target="_blank"><img src="03-jetbrains-tools/qodana-text-white.svg" alt="qodana-text-white.svg" loading="lazy"></a>
+  <figcaption><code>03-jetbrains-tools/qodana-text-white.svg</code><br>7 KB </figcaption>
+</figure><figure>
+  <div class="num">#46</div>
+  <a class="pic" href="03-jetbrains-tools/qodana.svg" target="_blank"><img src="03-jetbrains-tools/qodana.svg" alt="qodana.svg" loading="lazy"></a>
+  <figcaption><code>03-jetbrains-tools/qodana.svg</code><br>3 KB </figcaption>
+</figure><figure>
+  <div class="num">#47</div>
+  <a class="pic" href="03-jetbrains-tools/resharper-text-white.svg" target="_blank"><img src="03-jetbrains-tools/resharper-text-white.svg" alt="resharper-text-white.svg" loading="lazy"></a>
+  <figcaption><code>03-jetbrains-tools/resharper-text-white.svg</code><br>7 KB </figcaption>
+</figure><figure>
+  <div class="num">#48</div>
+  <a class="pic" href="03-jetbrains-tools/resharper.svg" target="_blank"><img src="03-jetbrains-tools/resharper.svg" alt="resharper.svg" loading="lazy"></a>
+  <figcaption><code>03-jetbrains-tools/resharper.svg</code><br>2 KB </figcaption>
+</figure><figure>
+  <div class="num">#49</div>
+  <a class="pic" href="03-jetbrains-tools/teamcity-text-white.svg" target="_blank"><img src="03-jetbrains-tools/teamcity-text-white.svg" alt="teamcity-text-white.svg" loading="lazy"></a>
+  <figcaption><code>03-jetbrains-tools/teamcity-text-white.svg</code><br>6 KB </figcaption>
+</figure><figure>
+  <div class="num">#50</div>
+  <a class="pic" href="03-jetbrains-tools/teamcity.svg" target="_blank"><img src="03-jetbrains-tools/teamcity.svg" alt="teamcity.svg" loading="lazy"></a>
+  <figcaption><code>03-jetbrains-tools/teamcity.svg</code><br>3 KB </figcaption>
+</figure><figure>
+  <div class="num">#51</div>
+  <a class="pic" href="03-jetbrains-tools/toolbox-text.svg" target="_blank"><img src="03-jetbrains-tools/toolbox-text.svg" alt="toolbox-text.svg" loading="lazy"></a>
+  <figcaption><code>03-jetbrains-tools/toolbox-text.svg</code><br>5 KB </figcaption>
+</figure><figure>
+  <div class="num">#52</div>
+  <a class="pic" href="03-jetbrains-tools/toolbox.svg" target="_blank"><img src="03-jetbrains-tools/toolbox.svg" alt="toolbox.svg" loading="lazy"></a>
+  <figcaption><code>03-jetbrains-tools/toolbox.svg</code><br>1 KB </figcaption>
+</figure><figure>
+  <div class="num">#53</div>
+  <a class="pic" href="03-jetbrains-tools/youtrack-text-white.svg" target="_blank"><img src="03-jetbrains-tools/youtrack-text-white.svg" alt="youtrack-text-white.svg" loading="lazy"></a>
+  <figcaption><code>03-jetbrains-tools/youtrack-text-white.svg</code><br>4 KB </figcaption>
+</figure><figure>
+  <div class="num">#54</div>
+  <a class="pic" href="03-jetbrains-tools/youtrack.svg" target="_blank"><img src="03-jetbrains-tools/youtrack.svg" alt="youtrack.svg" loading="lazy"></a>
+  <figcaption><code>03-jetbrains-tools/youtrack.svg</code><br>1 KB </figcaption>
+</figure></div>
+</section>
+<section>
+<h2>Kotlin family <small>13 pictures</small></h2>
+<p class="note">Official: Kotlin, Ktor, Compose Multiplatform, Kotlin Multiplatform, KotlinConf…</p>
+<div class="grid"><figure>
+  <div class="num">#55</div>
+  <a class="pic" href="04-kotlin-family/amper.svg" target="_blank"><img src="04-kotlin-family/amper.svg" alt="amper.svg" loading="lazy"></a>
+  <figcaption><code>04-kotlin-family/amper.svg</code><br>1 KB </figcaption>
+</figure><figure>
+  <div class="num">#56</div>
+  <a class="pic" href="04-kotlin-family/compose-multiplatform.svg" target="_blank"><img src="04-kotlin-family/compose-multiplatform.svg" alt="compose-multiplatform.svg" loading="lazy"></a>
+  <figcaption><code>04-kotlin-family/compose-multiplatform.svg</code><br>1 KB </figcaption>
+</figure><figure>
+  <div class="num">#57</div>
+  <a class="pic" href="04-kotlin-family/exposed.svg" target="_blank"><img src="04-kotlin-family/exposed.svg" alt="exposed.svg" loading="lazy"></a>
+  <figcaption><code>04-kotlin-family/exposed.svg</code><br>2 KB </figcaption>
+</figure><figure>
+  <div class="num">#58</div>
+  <a class="pic" href="04-kotlin-family/kotlin-conf.svg" target="_blank"><img src="04-kotlin-family/kotlin-conf.svg" alt="kotlin-conf.svg" loading="lazy"></a>
+  <figcaption><code>04-kotlin-family/kotlin-conf.svg</code><br>1 KB </figcaption>
+</figure><figure>
+  <div class="num">#59</div>
+  <a class="pic" href="04-kotlin-family/kotlin-multiplatform.svg" target="_blank"><img src="04-kotlin-family/kotlin-multiplatform.svg" alt="kotlin-multiplatform.svg" loading="lazy"></a>
+  <figcaption><code>04-kotlin-family/kotlin-multiplatform.svg</code><br>1 KB </figcaption>
+</figure><figure>
+  <div class="num">#60</div>
+  <a class="pic" href="04-kotlin-family/kotlin-notebook.svg" target="_blank"><img src="04-kotlin-family/kotlin-notebook.svg" alt="kotlin-notebook.svg" loading="lazy"></a>
+  <figcaption><code>04-kotlin-family/kotlin-notebook.svg</code><br>1 KB </figcaption>
+</figure><figure>
+  <div class="num">#61</div>
+  <a class="pic" href="04-kotlin-family/kotlin-retro.svg" target="_blank"><img src="04-kotlin-family/kotlin-retro.svg" alt="kotlin-retro.svg" loading="lazy"></a>
+  <figcaption><code>04-kotlin-family/kotlin-retro.svg</code><br>1 KB </figcaption>
+</figure><figure>
+  <div class="num">#62</div>
+  <a class="pic" href="04-kotlin-family/kotlin-secondary-dark.svg" target="_blank"><img src="04-kotlin-family/kotlin-secondary-dark.svg" alt="kotlin-secondary-dark.svg" loading="lazy"></a>
+  <figcaption><code>04-kotlin-family/kotlin-secondary-dark.svg</code><br>1 KB </figcaption>
+</figure><figure>
+  <div class="num">#63</div>
+  <a class="pic" href="04-kotlin-family/kotlin-secondary-light.svg" target="_blank"><img src="04-kotlin-family/kotlin-secondary-light.svg" alt="kotlin-secondary-light.svg" loading="lazy"></a>
+  <figcaption><code>04-kotlin-family/kotlin-secondary-light.svg</code><br>1 KB </figcaption>
+</figure><figure>
+  <div class="num">#64</div>
+  <a class="pic" href="04-kotlin-family/kotlin-text.svg" target="_blank"><img src="04-kotlin-family/kotlin-text.svg" alt="kotlin-text.svg" loading="lazy"></a>
+  <figcaption><code>04-kotlin-family/kotlin-text.svg</code><br>1 KB </figcaption>
+</figure><figure>
+  <div class="num">#65</div>
+  <a class="pic" href="04-kotlin-family/kotlin.svg" target="_blank"><img src="04-kotlin-family/kotlin.svg" alt="kotlin.svg" loading="lazy"></a>
+  <figcaption><code>04-kotlin-family/kotlin.svg</code><br>1 KB </figcaption>
+</figure><figure>
+  <div class="num">#66</div>
+  <a class="pic" href="04-kotlin-family/ktor-text.svg" target="_blank"><img src="04-kotlin-family/ktor-text.svg" alt="ktor-text.svg" loading="lazy"></a>
+  <figcaption><code>04-kotlin-family/ktor-text.svg</code><br>2 KB </figcaption>
+</figure><figure>
+  <div class="num">#67</div>
+  <a class="pic" href="04-kotlin-family/ktor.svg" target="_blank"><img src="04-kotlin-family/ktor.svg" alt="ktor.svg" loading="lazy"></a>
+  <figcaption><code>04-kotlin-family/ktor.svg</code><br>1 KB </figcaption>
+</figure></div>
+</section>
+<section>
+<h2>Kodee, the Kotlin mascot <small>34 pictures</small></h2>
+<p class="note">Official Kotlin brand assets (kotlinlang.org): poses, emotions, animations</p>
+<div class="grid"><figure>
+  <div class="num">#68</div>
+  <a class="pic" href="05-kodee-mascot/animated/kodee-floating.gif" target="_blank"><img src="05-kodee-mascot/animated/kodee-floating.gif" alt="kodee-floating.gif" loading="lazy"></a>
+  <figcaption><code>05-kodee-mascot/animated/kodee-floating.gif</code><br>49 KB </figcaption>
+</figure><figure>
+  <div class="num">#69</div>
+  <a class="pic" href="05-kodee-mascot/animated/kodee-greetings.gif" target="_blank"><img src="05-kodee-mascot/animated/kodee-greetings.gif" alt="kodee-greetings.gif" loading="lazy"></a>
+  <figcaption><code>05-kodee-mascot/animated/kodee-greetings.gif</code><br>57 KB </figcaption>
+</figure><figure>
+  <div class="num">#70</div>
+  <a class="pic" href="05-kodee-mascot/animated/kodee-happy.gif" target="_blank"><img src="05-kodee-mascot/animated/kodee-happy.gif" alt="kodee-happy.gif" loading="lazy"></a>
+  <figcaption><code>05-kodee-mascot/animated/kodee-happy.gif</code><br>37 KB </figcaption>
+</figure><figure>
+  <div class="num">#71</div>
+  <a class="pic" href="05-kodee-mascot/animated/kodee-loading.gif" target="_blank"><img src="05-kodee-mascot/animated/kodee-loading.gif" alt="kodee-loading.gif" loading="lazy"></a>
+  <figcaption><code>05-kodee-mascot/animated/kodee-loading.gif</code><br>128 KB </figcaption>
+</figure><figure>
+  <div class="num">#72</div>
+  <a class="pic" href="05-kodee-mascot/animated/kodee-walking.gif" target="_blank"><img src="05-kodee-mascot/animated/kodee-walking.gif" alt="kodee-walking.gif" loading="lazy"></a>
+  <figcaption><code>05-kodee-mascot/animated/kodee-walking.gif</code><br>47 KB </figcaption>
+</figure><figure>
+  <div class="num">#73</div>
+  <a class="pic" href="05-kodee-mascot/emotions/kodee-angry.png" target="_blank"><img src="05-kodee-mascot/emotions/kodee-angry.png" alt="kodee-angry.png" loading="lazy"></a>
+  <figcaption><code>05-kodee-mascot/emotions/kodee-angry.png</code><br>21 KB </figcaption>
+</figure><figure>
+  <div class="num">#74</div>
+  <a class="pic" href="05-kodee-mascot/emotions/kodee-broken-hearted.png" target="_blank"><img src="05-kodee-mascot/emotions/kodee-broken-hearted.png" alt="kodee-broken-hearted.png" loading="lazy"></a>
+  <figcaption><code>05-kodee-mascot/emotions/kodee-broken-hearted.png</code><br>29 KB </figcaption>
+</figure><figure>
+  <div class="num">#75</div>
+  <a class="pic" href="05-kodee-mascot/emotions/kodee-electrified.png" target="_blank"><img src="05-kodee-mascot/emotions/kodee-electrified.png" alt="kodee-electrified.png" loading="lazy"></a>
+  <figcaption><code>05-kodee-mascot/emotions/kodee-electrified.png</code><br>20 KB </figcaption>
+</figure><figure>
+  <div class="num">#76</div>
+  <a class="pic" href="05-kodee-mascot/emotions/kodee-excited.png" target="_blank"><img src="05-kodee-mascot/emotions/kodee-excited.png" alt="kodee-excited.png" loading="lazy"></a>
+  <figcaption><code>05-kodee-mascot/emotions/kodee-excited.png</code><br>18 KB </figcaption>
+</figure><figure>
+  <div class="num">#77</div>
+  <a class="pic" href="05-kodee-mascot/emotions/kodee-frightened.png" target="_blank"><img src="05-kodee-mascot/emotions/kodee-frightened.png" alt="kodee-frightened.png" loading="lazy"></a>
+  <figcaption><code>05-kodee-mascot/emotions/kodee-frightened.png</code><br>21 KB </figcaption>
+</figure><figure>
+  <div class="num">#78</div>
+  <a class="pic" href="05-kodee-mascot/emotions/kodee-frustrated.png" target="_blank"><img src="05-kodee-mascot/emotions/kodee-frustrated.png" alt="kodee-frustrated.png" loading="lazy"></a>
+  <figcaption><code>05-kodee-mascot/emotions/kodee-frustrated.png</code><br>16 KB </figcaption>
+</figure><figure>
+  <div class="num">#79</div>
+  <a class="pic" href="05-kodee-mascot/emotions/kodee-grumpy.png" target="_blank"><img src="05-kodee-mascot/emotions/kodee-grumpy.png" alt="kodee-grumpy.png" loading="lazy"></a>
+  <figcaption><code>05-kodee-mascot/emotions/kodee-grumpy.png</code><br>18 KB </figcaption>
+</figure><figure>
+  <div class="num">#80</div>
+  <a class="pic" href="05-kodee-mascot/emotions/kodee-lost.png" target="_blank"><img src="05-kodee-mascot/emotions/kodee-lost.png" alt="kodee-lost.png" loading="lazy"></a>
+  <figcaption><code>05-kodee-mascot/emotions/kodee-lost.png</code><br>17 KB </figcaption>
+</figure><figure>
+  <div class="num">#81</div>
+  <a class="pic" href="05-kodee-mascot/emotions/kodee-loving.png" target="_blank"><img src="05-kodee-mascot/emotions/kodee-loving.png" alt="kodee-loving.png" loading="lazy"></a>
+  <figcaption><code>05-kodee-mascot/emotions/kodee-loving.png</code><br>21 KB </figcaption>
+</figure><figure>
+  <div class="num">#82</div>
+  <a class="pic" href="05-kodee-mascot/emotions/kodee-naughty.png" target="_blank"><img src="05-kodee-mascot/emotions/kodee-naughty.png" alt="kodee-naughty.png" loading="lazy"></a>
+  <figcaption><code>05-kodee-mascot/emotions/kodee-naughty.png</code><br>18 KB </figcaption>
+</figure><figure>
+  <div class="num">#83</div>
+  <a class="pic" href="05-kodee-mascot/emotions/kodee-pleased.png" target="_blank"><img src="05-kodee-mascot/emotions/kodee-pleased.png" alt="kodee-pleased.png" loading="lazy"></a>
+  <figcaption><code>05-kodee-mascot/emotions/kodee-pleased.png</code><br>17 KB </figcaption>
+</figure><figure>
+  <div class="num">#84</div>
+  <a class="pic" href="05-kodee-mascot/emotions/kodee-sad.png" target="_blank"><img src="05-kodee-mascot/emotions/kodee-sad.png" alt="kodee-sad.png" loading="lazy"></a>
+  <figcaption><code>05-kodee-mascot/emotions/kodee-sad.png</code><br>21 KB </figcaption>
+</figure><figure>
+  <div class="num">#85</div>
+  <a class="pic" href="05-kodee-mascot/emotions/kodee-shocked.png" target="_blank"><img src="05-kodee-mascot/emotions/kodee-shocked.png" alt="kodee-shocked.png" loading="lazy"></a>
+  <figcaption><code>05-kodee-mascot/emotions/kodee-shocked.png</code><br>18 KB </figcaption>
+</figure><figure>
+  <div class="num">#86</div>
+  <a class="pic" href="05-kodee-mascot/emotions/kodee-surprised.png" target="_blank"><img src="05-kodee-mascot/emotions/kodee-surprised.png" alt="kodee-surprised.png" loading="lazy"></a>
+  <figcaption><code>05-kodee-mascot/emotions/kodee-surprised.png</code><br>18 KB </figcaption>
+</figure><figure>
+  <div class="num">#87</div>
+  <a class="pic" href="05-kodee-mascot/emotions/kodee-welcoming.png" target="_blank"><img src="05-kodee-mascot/emotions/kodee-welcoming.png" alt="kodee-welcoming.png" loading="lazy"></a>
+  <figcaption><code>05-kodee-mascot/emotions/kodee-welcoming.png</code><br>18 KB </figcaption>
+</figure><figure>
+  <div class="num">#88</div>
+  <a class="pic" href="05-kodee-mascot/poses/kodee-emotions.png" target="_blank"><img src="05-kodee-mascot/poses/kodee-emotions.png" alt="kodee-emotions.png" loading="lazy"></a>
+  <figcaption><code>05-kodee-mascot/poses/kodee-emotions.png</code><br>581 KB </figcaption>
+</figure><figure>
+  <div class="num">#89</div>
+  <a class="pic" href="05-kodee-mascot/poses/kodee-greeting.png" target="_blank"><img src="05-kodee-mascot/poses/kodee-greeting.png" alt="kodee-greeting.png" loading="lazy"></a>
+  <figcaption><code>05-kodee-mascot/poses/kodee-greeting.png</code><br>118 KB </figcaption>
+</figure><figure>
+  <div class="num">#90</div>
+  <a class="pic" href="05-kodee-mascot/poses/kodee-in-love.png" target="_blank"><img src="05-kodee-mascot/poses/kodee-in-love.png" alt="kodee-in-love.png" loading="lazy"></a>
+  <figcaption><code>05-kodee-mascot/poses/kodee-in-love.png</code><br>137 KB </figcaption>
+</figure><figure>
+  <div class="num">#91</div>
+  <a class="pic" href="05-kodee-mascot/poses/kodee-jumping.png" target="_blank"><img src="05-kodee-mascot/poses/kodee-jumping.png" alt="kodee-jumping.png" loading="lazy"></a>
+  <figcaption><code>05-kodee-mascot/poses/kodee-jumping.png</code><br>118 KB </figcaption>
+</figure><figure>
+  <div class="num">#92</div>
+  <a class="pic" href="05-kodee-mascot/poses/kodee-naughty.png" target="_blank"><img src="05-kodee-mascot/poses/kodee-naughty.png" alt="kodee-naughty.png" loading="lazy"></a>
+  <figcaption><code>05-kodee-mascot/poses/kodee-naughty.png</code><br>119 KB </figcaption>
+</figure><figure>
+  <div class="num">#93</div>
+  <a class="pic" href="05-kodee-mascot/poses/kodee-petite-56px-24px.png" target="_blank"><img src="05-kodee-mascot/poses/kodee-petite-56px-24px.png" alt="kodee-petite-56px-24px.png" loading="lazy"></a>
+  <figcaption><code>05-kodee-mascot/poses/kodee-petite-56px-24px.png</code><br>2 KB </figcaption>
+</figure><figure>
+  <div class="num">#94</div>
+  <a class="pic" href="05-kodee-mascot/poses/kodee-regular-156px-more.png" target="_blank"><img src="05-kodee-mascot/poses/kodee-regular-156px-more.png" alt="kodee-regular-156px-more.png" loading="lazy"></a>
+  <figcaption><code>05-kodee-mascot/poses/kodee-regular-156px-more.png</code><br>18 KB </figcaption>
+</figure><figure>
+  <div class="num">#95</div>
+  <a class="pic" href="05-kodee-mascot/poses/kodee-scale.png" target="_blank"><img src="05-kodee-mascot/poses/kodee-scale.png" alt="kodee-scale.png" loading="lazy"></a>
+  <figcaption><code>05-kodee-mascot/poses/kodee-scale.png</code><br>198 KB </figcaption>
+</figure><figure>
+  <div class="num">#96</div>
+  <a class="pic" href="05-kodee-mascot/poses/kodee-sharing.png" target="_blank"><img src="05-kodee-mascot/poses/kodee-sharing.png" alt="kodee-sharing.png" loading="lazy"></a>
+  <figcaption><code>05-kodee-mascot/poses/kodee-sharing.png</code><br>131 KB </figcaption>
+</figure><figure>
+  <div class="num">#97</div>
+  <a class="pic" href="05-kodee-mascot/poses/kodee-sitting.png" target="_blank"><img src="05-kodee-mascot/poses/kodee-sitting.png" alt="kodee-sitting.png" loading="lazy"></a>
+  <figcaption><code>05-kodee-mascot/poses/kodee-sitting.png</code><br>123 KB </figcaption>
+</figure><figure>
+  <div class="num">#98</div>
+  <a class="pic" href="05-kodee-mascot/poses/kodee-small-156px-56px.png" target="_blank"><img src="05-kodee-mascot/poses/kodee-small-156px-56px.png" alt="kodee-small-156px-56px.png" loading="lazy"></a>
+  <figcaption><code>05-kodee-mascot/poses/kodee-small-156px-56px.png</code><br>6 KB </figcaption>
+</figure><figure>
+  <div class="num">#99</div>
+  <a class="pic" href="05-kodee-mascot/poses/kodee-states.png" target="_blank"><img src="05-kodee-mascot/poses/kodee-states.png" alt="kodee-states.png" loading="lazy"></a>
+  <figcaption><code>05-kodee-mascot/poses/kodee-states.png</code><br>398 KB </figcaption>
+</figure><figure>
+  <div class="num">#100</div>
+  <a class="pic" href="05-kodee-mascot/poses/kodee-waving.png" target="_blank"><img src="05-kodee-mascot/poses/kodee-waving.png" alt="kodee-waving.png" loading="lazy"></a>
+  <figcaption><code>05-kodee-mascot/poses/kodee-waving.png</code><br>118 KB </figcaption>
+</figure><figure>
+  <div class="num">#101</div>
+  <a class="pic" href="05-kodee-mascot/poses/kodee-winter.png" target="_blank"><img src="05-kodee-mascot/poses/kodee-winter.png" alt="kodee-winter.png" loading="lazy"></a>
+  <figcaption><code>05-kodee-mascot/poses/kodee-winter.png</code><br>132 KB </figcaption>
+</figure></div>
+</section>
+<section>
+<h2>IDE screenshots &amp; animations <small>9 pictures</small></h2>
+<p class="note">Wikimedia Commons (licence per picture below)</p>
+<div class="grid"><figure>
+  <div class="num">#102</div>
+  <a class="pic" href="06-ide-screenshots/datagrip-2025.3.5-screenshot.png" target="_blank"><img src="06-ide-screenshots/datagrip-2025.3.5-screenshot.png" alt="datagrip-2025.3.5-screenshot.png" loading="lazy"></a>
+  <figcaption><code>06-ide-screenshots/datagrip-2025.3.5-screenshot.png</code><br>254 KB <a href="https://commons.wikimedia.org/wiki/File:DataGrip_2025.3.5_screenshot.png" target="_blank" rel="noopener">source</a></figcaption>
+</figure><figure>
+  <div class="num">#103</div>
+  <a class="pic" href="06-ide-screenshots/intellij-idea-14.1.3.png" target="_blank"><img src="06-ide-screenshots/intellij-idea-14.1.3.png" alt="intellij-idea-14.1.3.png" loading="lazy"></a>
+  <figcaption><code>06-ide-screenshots/intellij-idea-14.1.3.png</code><br>78 KB <a href="https://commons.wikimedia.org/wiki/File:IntelliJ_IDEA_14.1.3.png" target="_blank" rel="noopener">source</a></figcaption>
+</figure><figure>
+  <div class="num">#104</div>
+  <a class="pic" href="06-ide-screenshots/intellij-idea-2021.1-community-edition-screenshot.png" target="_blank"><img src="06-ide-screenshots/intellij-idea-2021.1-community-edition-screenshot.png" alt="intellij-idea-2021.1-community-edition-screenshot.png" loading="lazy"></a>
+  <figcaption><code>06-ide-screenshots/intellij-idea-2021.1-community-edition-screenshot.png</code><br>75 KB <a href="https://commons.wikimedia.org/wiki/File:Intellij_IDEA_2021.1_Community_Edition_screenshot.png" target="_blank" rel="noopener">source</a></figcaption>
+</figure><figure>
+  <div class="num">#105</div>
+  <a class="pic" href="06-ide-screenshots/intellij-idea-community-2019.1-screenshot.png" target="_blank"><img src="06-ide-screenshots/intellij-idea-community-2019.1-screenshot.png" alt="intellij-idea-community-2019.1-screenshot.png" loading="lazy"></a>
+  <figcaption><code>06-ide-screenshots/intellij-idea-community-2019.1-screenshot.png</code><br>75 KB <a href="https://commons.wikimedia.org/wiki/File:Intellij_IDEA_Community_2019.1_screenshot.png" target="_blank" rel="noopener">source</a></figcaption>
+</figure><figure>
+  <div class="num">#106</div>
+  <a class="pic" href="06-ide-screenshots/kotlin-in-intellij-idea---parameters-hints.gif" target="_blank"><img src="06-ide-screenshots/kotlin-in-intellij-idea---parameters-hints.gif" alt="kotlin-in-intellij-idea---parameters-hints.gif" loading="lazy"></a>
+  <figcaption><code>06-ide-screenshots/kotlin-in-intellij-idea---parameters-hints.gif</code><br>202 KB <a href="https://commons.wikimedia.org/wiki/File:Kotlin_in_IntelliJ_Idea_-_parameters_hints.gif" target="_blank" rel="noopener">source</a></figcaption>
+</figure><figure>
+  <div class="num">#107</div>
+  <a class="pic" href="06-ide-screenshots/pycharm-2021.1-community-edition-screenshot.png" target="_blank"><img src="06-ide-screenshots/pycharm-2021.1-community-edition-screenshot.png" alt="pycharm-2021.1-community-edition-screenshot.png" loading="lazy"></a>
+  <figcaption><code>06-ide-screenshots/pycharm-2021.1-community-edition-screenshot.png</code><br>79 KB <a href="https://commons.wikimedia.org/wiki/File:PyCharm_2021.1_Community_Edition_screenshot.png" target="_blank" rel="noopener">source</a></figcaption>
+</figure><figure>
+  <div class="num">#108</div>
+  <a class="pic" href="06-ide-screenshots/pycharm-autocomplete-small-bgfvscd.gif" target="_blank"><img src="06-ide-screenshots/pycharm-autocomplete-small-bgfvscd.gif" alt="pycharm-autocomplete-small-bgfvscd.gif" loading="lazy"></a>
+  <figcaption><code>06-ide-screenshots/pycharm-autocomplete-small-bgfvscd.gif</code><br>1.8 MB <a href="https://commons.wikimedia.org/wiki/File:Pycharm_autocomplete_small_bgfvscd.gif" target="_blank" rel="noopener">source</a></figcaption>
+</figure><figure>
+  <div class="num">#109</div>
+  <a class="pic" href="06-ide-screenshots/pycharm-ide-2023-screenshot.png" target="_blank"><img src="06-ide-screenshots/pycharm-ide-2023-screenshot.png" alt="pycharm-ide-2023-screenshot.png" loading="lazy"></a>
+  <figcaption><code>06-ide-screenshots/pycharm-ide-2023-screenshot.png</code><br>108 KB <a href="https://commons.wikimedia.org/wiki/File:PyCharm_IDE_2023_screenshot.png" target="_blank" rel="noopener">source</a></figcaption>
+</figure><figure>
+  <div class="num">#110</div>
+  <a class="pic" href="06-ide-screenshots/screenshot-of-pycharm-console.png" target="_blank"><img src="06-ide-screenshots/screenshot-of-pycharm-console.png" alt="screenshot-of-pycharm-console.png" loading="lazy"></a>
+  <figcaption><code>06-ide-screenshots/screenshot-of-pycharm-console.png</code><br>24 KB <a href="https://commons.wikimedia.org/wiki/File:Screenshot_of_PyCharm_Console.png" target="_blank" rel="noopener">source</a></figcaption>
+</figure></div>
+</section>
+<section>
+<h2>JetBrains IDE terminal <small>6 pictures</small></h2>
+<p class="note">JetBrains blog posts about the new terminal (© JetBrains)</p>
+<div class="grid"><figure>
+  <div class="num">#111</div>
+  <a class="pic" href="07-terminal/terminal-2024-new-terminal.png" target="_blank"><img src="07-terminal/terminal-2024-new-terminal.png" alt="terminal-2024-new-terminal.png" loading="lazy"></a>
+  <figcaption><code>07-terminal/terminal-2024-new-terminal.png</code><br>284 KB <a href="https://blog.jetbrains.com/idea/2024/02/the-new-terminal-beta-is-now-in-jetbrains-ides/" target="_blank" rel="noopener">source</a></figcaption>
+</figure><figure>
+  <div class="num">#112</div>
+  <a class="pic" href="07-terminal/terminal-2025-command-blocks.png" target="_blank"><img src="07-terminal/terminal-2025-command-blocks.png" alt="terminal-2025-command-blocks.png" loading="lazy"></a>
+  <figcaption><code>07-terminal/terminal-2025-command-blocks.png</code><br>211 KB <a href="https://blog.jetbrains.com/platform/2025/07/the-reworked-terminal-becomes-the-default-in-2025-2/" target="_blank" rel="noopener">source</a></figcaption>
+</figure><figure>
+  <div class="num">#113</div>
+  <a class="pic" href="07-terminal/terminal-2025-separators.png" target="_blank"><img src="07-terminal/terminal-2025-separators.png" alt="terminal-2025-separators.png" loading="lazy"></a>
+  <figcaption><code>07-terminal/terminal-2025-separators.png</code><br>614 KB <a href="https://blog.jetbrains.com/platform/2025/07/the-reworked-terminal-becomes-the-default-in-2025-2/" target="_blank" rel="noopener">source</a></figcaption>
+</figure><figure>
+  <div class="num">#114</div>
+  <a class="pic" href="07-terminal/terminal-2026-ghostty-banner.png" target="_blank"><img src="07-terminal/terminal-2026-ghostty-banner.png" alt="terminal-2026-ghostty-banner.png" loading="lazy"></a>
+  <figcaption><code>07-terminal/terminal-2026-ghostty-banner.png</code><br>699 KB <a href="https://blog.jetbrains.com/platform/2026/10/jetbrains-terminal-now-uses-ghostty/" target="_blank" rel="noopener">source</a></figcaption>
+</figure><figure>
+  <div class="num">#115</div>
+  <a class="pic" href="07-terminal/terminal-history-animated.gif" target="_blank"><img src="07-terminal/terminal-history-animated.gif" alt="terminal-history-animated.gif" loading="lazy"></a>
+  <figcaption><code>07-terminal/terminal-history-animated.gif</code><br>14.8 MB <span class="warn">heavy</span> <a href="https://blog.jetbrains.com/idea/2024/02/the-new-terminal-beta-is-now-in-jetbrains-ides/" target="_blank" rel="noopener">source</a></figcaption>
+</figure><figure>
+  <div class="num">#116</div>
+  <a class="pic" href="07-terminal/terminal-navigation-animated.gif" target="_blank"><img src="07-terminal/terminal-navigation-animated.gif" alt="terminal-navigation-animated.gif" loading="lazy"></a>
+  <figcaption><code>07-terminal/terminal-navigation-animated.gif</code><br>12.4 MB <span class="warn">heavy</span> <a href="https://blog.jetbrains.com/idea/2024/02/the-new-terminal-beta-is-now-in-jetbrains-ides/" target="_blank" rel="noopener">source</a></figcaption>
+</figure></div>
+</section>
+<section>
+<h2>Kotlin Island <small>2 pictures</small></h2>
+<p class="note">The island Kotlin is named after. Wikimedia Commons</p>
+<div class="grid"><figure>
+  <div class="num">#117</div>
+  <a class="pic" href="08-kotlin-island/russia---kotlin-island.png" target="_blank"><img src="08-kotlin-island/russia---kotlin-island.png" alt="russia---kotlin-island.png" loading="lazy"></a>
+  <figcaption><code>08-kotlin-island/russia---kotlin-island.png</code><br>34 KB <a href="https://commons.wikimedia.org/wiki/File:Russia_-_Kotlin_Island.PNG" target="_blank" rel="noopener">source</a></figcaption>
+</figure><figure>
+  <div class="num">#118</div>
+  <a class="pic" href="08-kotlin-island/west-kotlin-shore-south---panoramic.jpg" target="_blank"><img src="08-kotlin-island/west-kotlin-shore-south---panoramic.jpg" alt="west-kotlin-shore-south---panoramic.jpg" loading="lazy"></a>
+  <figcaption><code>08-kotlin-island/west-kotlin-shore-south---panoramic.jpg</code><br>339 KB <a href="https://commons.wikimedia.org/wiki/File:West_Kotlin_Shore_South_-_Panoramic.jpg" target="_blank" rel="noopener">source</a></figcaption>
+</figure></div>
+</section>
+<section>
+<h2>Logo history <small>1 pictures</small></h2>
+<p class="note">Older Kotlin logo. Wikimedia Commons</p>
+<div class="grid"><figure>
+  <div class="num">#119</div>
+  <a class="pic" href="09-logo-history/kotlin-logo-(2016-2021).svg" target="_blank"><img src="09-logo-history/kotlin-logo-(2016-2021).svg" alt="kotlin-logo-(2016-2021).svg" loading="lazy"></a>
+  <figcaption><code>09-logo-history/kotlin-logo-(2016-2021).svg</code><br>3 KB <a href="https://commons.wikimedia.org/wiki/File:Kotlin_logo_(2016-2021).svg" target="_blank" rel="noopener">source</a></figcaption>
+</figure></div>
+</section>
+</body></html>
