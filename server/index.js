@@ -60,6 +60,9 @@ io.on('connection', (socket) => {
     reply(ack, game.answer(playerId, questionId, Number(choice)));
   });
 
+  // The phone's motion sensor detected walking while the player had to stay still.
+  socket.on('motion:walking', (ack) => reply(ack, game.reportMovement(socketPlayers.get(socket.id))));
+
   socket.on('disconnect', () => {
     const playerId = socketPlayers.get(socket.id);
     socketPlayers.delete(socket.id);

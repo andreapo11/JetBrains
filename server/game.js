@@ -54,6 +54,9 @@ export class Game {
       role: null,
       score: 0,
       releaseAt: null,
+      warnings: 0,
+      warnedAt: 0,
+      disqualified: false,
       quiz: newQuizState(),
     });
     this.onChange();
@@ -84,6 +87,8 @@ export class Game {
     shuffle(players).forEach((p, i) => {
       p.role = i < hiders ? 'hider' : 'seeker';
       p.score = 0;
+      p.warnings = 0;
+      p.disqualified = false;
       p.quiz = newQuizState();
     });
 
@@ -108,6 +113,8 @@ export class Game {
       p.role = null;
       p.score = 0;
       p.releaseAt = null;
+      p.warnings = 0;
+      p.disqualified = false;
       p.quiz = newQuizState();
     }
     this.#toLobby();
@@ -127,6 +134,7 @@ export class Game {
     clearTimeout(this.timer);
     const seconds = phase === 'hide' ? config.hideSeconds : config.seekSeconds;
     this.phase = phase;
+    this.phaseStartedAt = Date.now();
     this.phaseEndsAt = Date.now() + seconds * 1000;
     this.timer = setTimeout(() => this.#advance(), seconds * 1000);
     this.#dealQuestions();
@@ -157,7 +165,7 @@ export class Game {
 
   /** Seekers answer while hiders hide; hiders answer while seekers seek. */
   canAnswer(p) {
-    if (this.status !== 'playing') return false;
+    if (this.status !== 'playing' || p.disqualified) return false;
     return (this.phase === 'hide' && p.role === 'seeker') || (this.phase === 'seek' && p.role === 'hider');
   }
 
@@ -209,6 +217,39 @@ export class Game {
     return { ok: true, correct };
   }
 
+  // ---------- motion check ----------
+
+  /** Waiting players must stay still until the phase ends, or until their early release. */
+  mustStayStill(p) {
+    if (!this.canAnswer(p)) return false;
+    return !(p.releaseAt && Date.now() >= p.releaseAt);
+  }
+
+  /**
+   * The phone detected walking. First time: a warning. Walking again later: disqualified.
+   * (What disqualification means for the game is decided in a later stage; for now the
+   * player is told, and can't answer questions any more.)
+   */
+  reportMovement(id) {
+    const p = this.players.get(id);
+    if (!p || !this.mustStayStill(p)) return { action: 'none' };
+    const now = Date.now();
+    if (now - this.phaseStartedAt < config.phaseStartGraceSeconds * 1000) return { action: 'none' };
+
+    if (p.warnings === 0) {
+      p.warnings = 1;
+      p.warnedAt = now;
+      this.onChange();
+      return { action: 'warning' };
+    }
+    if (now - p.warnedAt < config.afterWarningGraceSeconds * 1000) return { action: 'none' };
+
+    p.disqualified = true;
+    p.quiz.current = null;
+    this.onChange();
+    return { action: 'disqualified' };
+  }
+
   // ---------- what the screens get ----------
 
   publicState() {
@@ -236,7 +277,18 @@ export class Game {
     return {
       ...this.publicState(),
       earlyReleaseSeconds: config.earlyReleaseSeconds,
-      me: { id: p.id, name: p.name, role: p.role, score: p.score, waiting, releaseAt: p.releaseAt },
+      me: {
+        id: p.id,
+        name: p.name,
+        role: p.role,
+        score: p.score,
+        waiting,
+        releaseAt: p.releaseAt,
+        warnings: p.warnings,
+        disqualified: p.disqualified,
+      },
+      phaseStartedAt: this.phaseStartedAt,
+      phaseStartGraceSeconds: config.phaseStartGraceSeconds,
       question: waiting && p.quiz.current ? questionView(p.quiz.current) : null,
       answer: waiting ? p.quiz.result : null,
     };

@@ -11,4 +11,7 @@ export const config = {
   pointsPerCorrectAnswer: 10,
   // Reward for a correct answer: a waiting player may start moving this many seconds early.
   earlyReleaseSeconds: num('EARLY_RELEASE_SECONDS', 10),
+  // Motion check: waiting players must stay still.
+  phaseStartGraceSeconds: num('PHASE_START_GRACE_SECONDS', 3), // time to stop when a phase begins
+  afterWarningGraceSeconds: num('AFTER_WARNING_GRACE_SECONDS', 5), // time to stop after a warning
 };

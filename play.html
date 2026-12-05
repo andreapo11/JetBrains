@@ -20,6 +20,7 @@
           <input id="name" maxlength="16" autocomplete="off" autocapitalize="words" placeholder="e.g. KotlinKid" required />
           <button type="submit" class="primary" id="join-btn">Join the game</button>
           <p class="error" id="join-error" role="alert"></p>
+          <p class="muted small">📱 When it's not your turn to move, your phone's motion sensor checks that you stand still.</p>
         </form>
       </section>
 
@@ -56,6 +57,8 @@
           </div>
           <p class="phase-name" id="phase-name"></p>
           <p class="instruction" id="instruction"></p>
+          <p class="motion-status" id="motion-status"></p>
+          <button type="button" class="primary motion-enable" id="motion-enable" hidden>📱 Tap to turn on the motion check</button>
         </div>
 
         <!-- Quiz: one question per waiting turn -->
@@ -106,7 +109,7 @@
         </li>
         <li class="panel">
           <strong>Hide or hunt</strong>
-          <span class="muted">Each round, one team moves while the other waits.</span>
+          <span class="muted">Each round, one team moves while the other stands still. Your phone checks, so no sneaking!</span>
         </li>
         <li class="panel">
           <strong>Answer to get hints</strong>
@@ -118,6 +121,28 @@
         </li>
       </ol>
     </main>
+
+    <!-- Motion check: first warning -->
+    <div class="overlay warning-overlay" id="warning-overlay" hidden>
+      <div class="overlay-box">
+        <p class="overlay-icon">⚠️</p>
+        <h2>Don't move!</h2>
+        <p>You have to stand still until your timer says you can go.</p>
+        <p><strong>If you move again, you'll be disqualified.</strong></p>
+        <button type="button" class="primary" id="warning-ok">OK, I'll stay still</button>
+      </div>
+    </div>
+
+    <!-- Motion check: disqualified -->
+    <div class="overlay dq-overlay" id="dq-overlay" hidden>
+      <div class="overlay-box">
+        <p class="overlay-icon">❌</p>
+        <h2>You're disqualified</h2>
+        <p>You moved while you had to stand still, even after a warning.</p>
+        <p class="muted">You can play again in the next game!</p>
+      </div>
+    </div>
+
     <script type="module" src="/src/player.js"></script>
   </body>
 </html>

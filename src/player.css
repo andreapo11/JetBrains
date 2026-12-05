@@ -498,3 +498,71 @@ body.in-game #game-view:not([hidden]) {
     transform: scale(1.03);
   }
 }
+
+/* ---------- motion check ---------- */
+
+.motion-status {
+  margin: 6px 0 0;
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+body.in-game .motion-status {
+  grid-column: 1 / -1;
+}
+
+.motion-status.warned {
+  color: var(--warn);
+  font-weight: 600;
+}
+
+.motion-enable {
+  grid-column: 1 / -1;
+  margin-top: 8px;
+  width: 100%;
+}
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  text-align: center;
+}
+
+.warning-overlay {
+  background: rgba(253, 182, 13, 0.95);
+  color: #000;
+}
+
+.dq-overlay {
+  background: rgba(200, 20, 40, 0.97);
+  color: #fff;
+}
+
+.overlay-box {
+  max-width: 420px;
+  font-size: 1.15rem;
+}
+
+.overlay-box h2 {
+  font-size: 2.2rem;
+}
+
+.overlay-icon {
+  font-size: 4rem;
+  margin: 0;
+}
+
+.warning-overlay button {
+  background: #000;
+  color: #fff;
+  width: 100%;
+  margin-top: 12px;
+}
+
+.dq-overlay .muted {
+  color: rgba(255, 255, 255, 0.75);
+}

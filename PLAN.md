@@ -229,6 +229,34 @@ Not included yet: entering a nickname and the live player list (stage 2).
 
 ---
 
+## Stage 5b: Motion check, waiting players must stand still (added 2026-12-05)
+
+**Goal:** players who should be waiting can't secretly walk.
+
+### Use cases
+| Who | Sees / happens |
+|---|---|
+| **Waiting player** (seekers during HIDE, hiders during SEEK, until their "GO!") | Phase box shows "🧍 Stand still: motion check is on" |
+| **Walks the first time** (≈4 rhythmic steps) | Yellow full-screen **"⚠️ Don't move! If you move again, you'll be disqualified."** + vibration |
+| **Walks again** (after a 5 s chance to stop) | Red full-screen **"❌ You're disqualified"**, no more questions. What disqualification does to the game comes in stage 6 |
+| Turning around, gesturing, tapping, 1–2 steps | Allowed, nothing happens |
+| First 3 s of each phase | Forgiven, so players have time to stop |
+| iPhone | Asks motion permission when tapping "Join"; a "Tap to turn on the motion check" button appears if it's missing (e.g. after a reload) |
+
+Rule change: seekers now **"freeze where you are"** during HIDE, not "wait at the booth", because from round 2 they're already out in the building.
+
+### How it's tested
+- Step detector with simulated sensor data: hand tremor, screen taps, turning the phone and 1–2 steps are ignored; normal and slow walking are detected.
+- Game rules: who must stand still, start-of-phase grace, warning then disqualification, 5 s chance to stop, warning lasts the whole game, early release allows walking, reset for a new game.
+- Real Chrome with simulated walking: warning screen, then disqualified screen.
+- **Still to do on real phones:** check the sensitivity while walking with the phone in hand and in a pocket.
+
+### Known limits
+- Only works while the game page is open (a locked phone isn't checked).
+- Laptops have no motion sensor, so private-window test players are never checked.
+
+---
+
 ## Stage 6: Catching and win conditions (1 h)
 
 **Goal:** seekers catch hiders by QR scan, and the game ends with a winner.

@@ -77,8 +77,8 @@ function renderLobby({ players, minPlayers, maxPlayers }) {
 }
 
 const PHASE_TEXT = {
-  hide: { name: 'HIDE', desc: 'Hiders: find a hiding spot now! Seekers: stay at the booth.' },
-  seek: { name: 'SEEK', desc: 'Seekers: go and find the hiders! Hiders: stay hidden.' },
+  hide: { name: 'HIDE', desc: 'Hiders: find a hiding spot now! Seekers: freeze where you are.' },
+  seek: { name: 'SEEK', desc: 'Seekers: go and find the hiders! Hiders: stay hidden and don’t move.' },
 };
 
 function renderGame({ round, rounds, phase, players }) {

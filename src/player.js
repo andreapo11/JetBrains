@@ -1,4 +1,5 @@
 import { io } from 'socket.io-client';
+import { createStepDetector } from './step-detector.js';
 import './theme.css';
 import './player.css';
 
@@ -47,7 +48,9 @@ function join(name) {
 $('join-form').addEventListener('submit', (e) => {
   e.preventDefault();
   const name = $('name').value.trim();
-  if (name) join(name);
+  if (!name) return;
+  requestMotionPermission(); // iPhones only allow this from a tap
+  join(name);
 });
 
 $('rename').addEventListener('click', () => {
@@ -96,10 +99,10 @@ const ROLE_GOAL = {
 const INSTRUCTION = {
   hider: {
     hide: 'Go hide now! Find a spot before the seekers come.',
-    seek: 'Stay hidden! While the seekers search, answer your question below.',
+    seek: 'Stay hidden and don\'t move! While the seekers search, answer your question below.',
   },
   seeker: {
-    hide: 'Wait near the booth. While the hiders hide, answer your question below.',
+    hide: 'Freeze where you are! While the hiders hide, answer your question below.',
     seek: 'Go and find the hiders!',
   },
 };
@@ -121,6 +124,7 @@ function render() {
   if (mode === 'form') $('name').value ||= nickname ?? '';
   if (!state || mode !== 'joined') return;
 
+  renderMotionOverlays();
   if (status === 'lobby') renderLobby();
   if (status === 'playing' && state.me) renderGame();
   if (status === 'ended' && state.me) renderResult();
@@ -254,5 +258,72 @@ function tick() {
   }
 }
 setInterval(tick, 250);
+
+// ---------- motion check: waiting players must stand still ----------
+
+const detectWalking = createStepDetector();
+const needsMotionPermission = typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function';
+let motionPermission = needsMotionPermission ? 'unknown' : 'granted';
+let motionWorks = false; // true once the phone actually delivers sensor data
+let warningSeen = false; // the player tapped "OK" on the warning
+
+async function requestMotionPermission() {
+  if (!needsMotionPermission || motionPermission === 'granted') return;
+  try {
+    motionPermission = await DeviceMotionEvent.requestPermission();
+  } catch {
+    motionPermission = 'denied';
+  }
+  updateMotionStatus();
+}
+$('motion-enable').addEventListener('click', requestMotionPermission);
+
+/** Same rule as the server: waiting, not disqualified, and not yet released early. */
+function mustStayStill() {
+  const me = state?.me;
+  if (state?.status !== 'playing' || !me?.waiting || me.disqualified) return false;
+  return !(me.releaseAt && Date.now() + clockOffset >= me.releaseAt);
+}
+
+let lastReport = 0;
+window.addEventListener('devicemotion', (e) => {
+  const a = e.accelerationIncludingGravity;
+  if (!a || a.x === null) return;
+  motionWorks = true;
+  if (!detectWalking(a.x, a.y, a.z, e.timeStamp) || !mustStayStill()) return;
+  if (Date.now() - lastReport < 1000) return;
+  lastReport = Date.now();
+  // The server decides: forgive, warn, or disqualify.
+  socket.emit('motion:walking', (res) => {
+    if (res?.action === 'warning') navigator.vibrate?.([400, 150, 400]);
+    if (res?.action === 'disqualified') navigator.vibrate?.([1000]);
+  });
+});
+
+function updateMotionStatus() {
+  const still = mustStayStill();
+  const me = state?.me;
+  $('motion-enable').hidden = !(still && needsMotionPermission && motionPermission !== 'granted');
+  let text = '';
+  if (still) {
+    text = motionWorks ? '🧍 Stand still: motion check is on' : '🧍 Stand still';
+    if (me.warnings > 0) text += ' · ⚠️ 1 warning: next move = disqualified';
+  }
+  $('motion-status').textContent = text;
+  $('motion-status').classList.toggle('warned', still && me.warnings > 0);
+}
+
+function renderMotionOverlays() {
+  const me = state?.me;
+  const playing = state?.status === 'playing' && mode === 'joined';
+  if (!me?.warnings) warningSeen = false; // new game
+  $('dq-overlay').hidden = !(playing && me?.disqualified);
+  $('warning-overlay').hidden = !(playing && me?.warnings > 0 && !me.disqualified && !warningSeen);
+}
+$('warning-ok').addEventListener('click', () => {
+  warningSeen = true;
+  renderMotionOverlays();
+});
+setInterval(updateMotionStatus, 250);
 
 render();
