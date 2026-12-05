@@ -1,0 +1,903 @@
+{
+  "about": "Quiz questions for JetBrains Hide & Seek, grouped by type so a round can mix types. Each question: 4 choices, 'answer' is the index (0-3) of the correct choice, 'fact' is shown after answering. 'code' (optional) is shown in a monospace block, in 'codeLang'.",
+  "categories": [
+    {
+      "id": "ide-match",
+      "name": "Which IDE is it?",
+      "questions": [
+        {
+          "id": "ide-typescript",
+          "difficulty": "easy",
+          "text": "You're building a website in TypeScript. Which JetBrains IDE is made for that?",
+          "choices": ["PyCharm", "WebStorm", "CLion", "DataGrip"],
+          "answer": 1,
+          "fact": "WebStorm is free for non-commercial use, including learning and hobby projects. This game was built in it!"
+        },
+        {
+          "id": "ide-unity",
+          "difficulty": "medium",
+          "text": "Which JetBrains IDE would a game developer using Unity and C# pick?",
+          "choices": ["GoLand", "RubyMine", "Rider", "PhpStorm"],
+          "answer": 2,
+          "fact": "Rider is JetBrains' .NET IDE with Unity and Unreal Engine support, and it's free for non-commercial use."
+        },
+        {
+          "id": "ide-python",
+          "difficulty": "easy",
+          "text": "You're analysing data with Python and Jupyter notebooks. Which IDE fits best?",
+          "choices": ["PyCharm", "RubyMine", "Rider", "GoLand"],
+          "answer": 0,
+          "fact": "PyCharm is JetBrains' Python IDE, popular for web development and data science, with Jupyter notebook support."
+        },
+        {
+          "id": "ide-go",
+          "difficulty": "easy",
+          "text": "Your team writes its backend services in Go. Which IDE is made for Go?",
+          "choices": ["CLion", "WebStorm", "DataGrip", "GoLand"],
+          "answer": 3,
+          "fact": "GoLand is JetBrains' IDE for Go, with smart completion, refactorings and a built-in debugger."
+        },
+        {
+          "id": "ide-rust",
+          "difficulty": "medium",
+          "text": "Which JetBrains IDE is made specifically for Rust?",
+          "choices": ["CLion", "RustRover", "GoLand", "Rider"],
+          "answer": 1,
+          "fact": "RustRover was the first JetBrains IDE to become free for non-commercial use, in 2024."
+        },
+        {
+          "id": "ide-cpp",
+          "difficulty": "medium",
+          "text": "You're writing C++ for a game engine or a robot. Which JetBrains IDE do you open?",
+          "choices": ["Rider", "PhpStorm", "CLion", "PyCharm"],
+          "answer": 2,
+          "fact": "CLion is JetBrains' C and C++ IDE, and since May 2025 it's free for non-commercial use."
+        },
+        {
+          "id": "ide-sql",
+          "difficulty": "medium",
+          "text": "You need to write SQL queries across PostgreSQL, MySQL and SQLite. Which JetBrains tool is made for databases?",
+          "choices": ["DataGrip", "TeamCity", "YouTrack", "GoLand"],
+          "answer": 0,
+          "fact": "DataGrip is JetBrains' IDE for databases and SQL, and it became free for non-commercial use in October 2025."
+        },
+        {
+          "id": "ide-php",
+          "difficulty": "easy",
+          "text": "Your web app runs on PHP and Laravel. Which IDE has PHP in its name?",
+          "choices": ["WebStorm", "RubyMine", "PhpStorm", "CLion"],
+          "answer": 2,
+          "fact": "PhpStorm is JetBrains' PHP IDE, with deep support for frameworks like Laravel and Symfony."
+        },
+        {
+          "id": "ide-ruby",
+          "difficulty": "easy",
+          "text": "Which JetBrains IDE is made for Ruby and Ruby on Rails?",
+          "choices": ["GoLand", "RubyMine", "PyCharm", "Rider"],
+          "answer": 1,
+          "fact": "RubyMine became free for non-commercial use in September 2025."
+        },
+        {
+          "id": "ide-android-studio",
+          "difficulty": "medium",
+          "text": "Android Studio, Google's official IDE for Android apps, is built on top of which JetBrains IDE?",
+          "choices": ["WebStorm", "CLion", "Rider", "IntelliJ IDEA"],
+          "answer": 3,
+          "fact": "Android Studio is based on IntelliJ IDEA, so millions of Android developers use JetBrains technology every day."
+        },
+        {
+          "id": "ide-java",
+          "difficulty": "easy",
+          "text": "You're building a Java backend with Spring. Which is JetBrains' flagship IDE for Java and Kotlin?",
+          "choices": ["IntelliJ IDEA", "PyCharm", "DataGrip", "RustRover"],
+          "answer": 0,
+          "fact": "IntelliJ IDEA was first released in 2001 and is still JetBrains' flagship IDE."
+        }
+      ]
+    },
+    {
+      "id": "code-output",
+      "name": "What does this code print?",
+      "questions": [
+        {
+          "id": "out-filter",
+          "difficulty": "medium",
+          "text": "What does this Kotlin code print?",
+          "codeLang": "kotlin",
+          "code": "val langs = listOf(\"Kotlin\", \"Java\", \"Go\")\nprintln(langs.filter { it.length > 2 }.size)",
+          "choices": ["1", "2", "3", "0"],
+          "answer": 1,
+          "fact": "\"Go\" has only 2 letters, so it's filtered out. In Kotlin, \"it\" is the default name of a lambda's single parameter."
+        },
+        {
+          "id": "out-template",
+          "difficulty": "easy",
+          "text": "What does this Kotlin code print?",
+          "codeLang": "kotlin",
+          "code": "val name = \"Kodee\"\nprintln(\"Hi, $name! You have ${name.length} letters\")",
+          "choices": ["Hi, $name! You have ${name.length} letters", "Compile error", "Hi, Kodee! You have 5 letters", "Hi, Kodee! You have 0 letters"],
+          "answer": 2,
+          "fact": "String templates ($name) are one of Kotlin's most-loved features. Kodee is Kotlin's mascot!"
+        },
+        {
+          "id": "out-if-expression",
+          "difficulty": "easy",
+          "text": "What does this Kotlin code print?",
+          "codeLang": "kotlin",
+          "code": "val x = 10\nval size = if (x > 5) \"big\" else \"small\"\nprintln(size)",
+          "choices": ["big", "small", "true", "Compile error"],
+          "answer": 0,
+          "fact": "In Kotlin, \"if\" is an expression: it returns a value, so you don't need the ternary ?: operator."
+        },
+        {
+          "id": "out-range",
+          "difficulty": "easy",
+          "text": "What does this Kotlin code print?",
+          "codeLang": "kotlin",
+          "code": "for (i in 1..3) print(i)",
+          "choices": ["12", "0123", "123", "1..3"],
+          "answer": 2,
+          "fact": "1..3 is a range that includes both ends: 1, 2 and 3."
+        },
+        {
+          "id": "out-until",
+          "difficulty": "medium",
+          "text": "What does this Kotlin code print?",
+          "codeLang": "kotlin",
+          "code": "for (i in 1 until 3) print(i)",
+          "choices": ["123", "12", "23", "1"],
+          "answer": 1,
+          "fact": "\"until\" excludes the end, so 1 until 3 is just 1 and 2. Handy for looping over list indices."
+        },
+        {
+          "id": "out-map",
+          "difficulty": "easy",
+          "text": "What does this Kotlin code print?",
+          "codeLang": "kotlin",
+          "code": "val nums = listOf(1, 2, 3)\nprintln(nums.map { it * 2 })",
+          "choices": ["[1, 2, 3]", "12", "6", "[2, 4, 6]"],
+          "answer": 3,
+          "fact": "map transforms every element and returns a new list. The original list stays unchanged."
+        },
+        {
+          "id": "out-elvis",
+          "difficulty": "medium",
+          "text": "What does this Kotlin code print?",
+          "codeLang": "kotlin",
+          "code": "val name: String? = null\nprintln(name?.length ?: 0)",
+          "choices": ["0", "null", "NullPointerException", "4"],
+          "answer": 0,
+          "fact": "?. safely skips the call when the value is null, and ?: (the Elvis operator) gives a default. Tilt your head: ?: looks like Elvis's hair!"
+        },
+        {
+          "id": "out-length",
+          "difficulty": "easy",
+          "text": "What does this Kotlin code print?",
+          "codeLang": "kotlin",
+          "code": "println(\"JetBrains\".length)",
+          "choices": ["8", "9", "10", "JetBrains"],
+          "answer": 1,
+          "fact": "J-e-t-B-r-a-i-n-s: 9 letters. JetBrains has been building developer tools since 2000."
+        },
+        {
+          "id": "out-sorted",
+          "difficulty": "easy",
+          "text": "What does this Kotlin code print?",
+          "codeLang": "kotlin",
+          "code": "val list = listOf(3, 1, 2)\nprintln(list.sorted().first())",
+          "choices": ["3", "2", "[1, 2, 3]", "1"],
+          "answer": 3,
+          "fact": "sorted() returns a new sorted list, and first() takes its first element: 1."
+        },
+        {
+          "id": "out-repeat",
+          "difficulty": "easy",
+          "text": "What does this Kotlin code print?",
+          "codeLang": "kotlin",
+          "code": "repeat(3) { print(\"Hi\") }",
+          "choices": ["Hi", "HiHiHi", "Hi Hi Hi", "3"],
+          "answer": 1,
+          "fact": "repeat(n) runs a block n times. print doesn't add a new line, but println does."
+        },
+        {
+          "id": "out-when",
+          "difficulty": "medium",
+          "text": "What does this Kotlin code print?",
+          "codeLang": "kotlin",
+          "code": "val day = 6\nprintln(when (day) {\n    6, 7 -> \"Weekend\"\n    else -> \"Workday\"\n})",
+          "choices": ["Workday", "6", "Weekend", "Compile error"],
+          "answer": 2,
+          "fact": "\"when\" is Kotlin's powerful replacement for switch. One branch can match several values at once."
+        }
+      ]
+    },
+    {
+      "id": "code-bug",
+      "name": "Spot the problem",
+      "questions": [
+        {
+          "id": "bug-null",
+          "difficulty": "medium",
+          "text": "Why won't this Kotlin code compile?",
+          "codeLang": "kotlin",
+          "code": "val email: String = null",
+          "choices": ["Missing semicolon", "A String can't be null: use String?", "val must be var", "Variables need the new keyword"],
+          "answer": 1,
+          "fact": "Kotlin's null safety catches NullPointerExceptions at compile time, before your app crashes."
+        },
+        {
+          "id": "bug-val",
+          "difficulty": "easy",
+          "text": "What's wrong with this Kotlin code?",
+          "codeLang": "kotlin",
+          "code": "val score = 10\nscore = 20",
+          "choices": ["val can't be reassigned: use var", "Nothing, it works", "Numbers need quotes", "Missing int type"],
+          "answer": 0,
+          "fact": "val is read-only and var can change. Your JetBrains IDE offers the fix with Alt+Enter."
+        },
+        {
+          "id": "bug-return",
+          "difficulty": "medium",
+          "text": "Why won't this Kotlin function compile?",
+          "codeLang": "kotlin",
+          "code": "fun add(a: Int, b: Int): Int {\n    a + b\n}",
+          "choices": ["Int should be int", "Parameters need var", "Missing return", "fun should be function"],
+          "answer": 2,
+          "fact": "A function with a { } body needs return. Or write it in one line: fun add(a: Int, b: Int) = a + b"
+        },
+        {
+          "id": "bug-type",
+          "difficulty": "easy",
+          "text": "What's wrong with this Kotlin code?",
+          "codeLang": "kotlin",
+          "code": "val age: Int = \"21\"",
+          "choices": ["Nothing, it works", "Ages can't be stored in variables", "val should be const", "\"21\" is a String, not an Int"],
+          "answer": 3,
+          "fact": "Kotlin is statically typed, so the IDE highlights type mismatches as you type."
+        },
+        {
+          "id": "bug-readonly-list",
+          "difficulty": "medium",
+          "text": "Why won't this Kotlin code compile?",
+          "codeLang": "kotlin",
+          "code": "val list = listOf(1, 2)\nlist.add(3)",
+          "choices": ["listOf is read-only: use mutableListOf", "val must be var", "add() needs two arguments", "Lists can only hold strings"],
+          "answer": 0,
+          "fact": "Kotlin separates read-only lists (listOf) from mutable ones (mutableListOf), which makes code safer."
+        },
+        {
+          "id": "bug-nullable-call",
+          "difficulty": "medium",
+          "text": "Why won't this Kotlin code compile?",
+          "codeLang": "kotlin",
+          "code": "val name: String? = null\nprintln(name.length)",
+          "choices": ["println can't print numbers", "name might be null: use name?.length", "length needs brackets: length()", "Strings have no length"],
+          "answer": 1,
+          "fact": "Kotlin won't let you call methods on something that might be null. ?. calls them safely."
+        },
+        {
+          "id": "bug-assignment-in-if",
+          "difficulty": "medium",
+          "text": "Why won't this Kotlin code compile?",
+          "codeLang": "kotlin",
+          "code": "var x = 3\nif (x = 5) println(\"five\")",
+          "choices": ["println needs brackets", "if needs curly braces", "= assigns, == compares", "5 must be a string"],
+          "answer": 2,
+          "fact": "In Kotlin, assignments aren't expressions, so this classic bug can't even compile."
+        },
+        {
+          "id": "bug-infinite-loop",
+          "difficulty": "easy",
+          "text": "What happens when this Kotlin code runs?",
+          "codeLang": "kotlin",
+          "code": "var i = 0\nwhile (i < 3) {\n    println(i)\n}",
+          "choices": ["Prints 0 1 2", "Prints nothing", "Compile error", "It prints 0 forever: i never increases"],
+          "answer": 3,
+          "fact": "Stuck in a loop? JetBrains IDEs have a debugger that lets you pause the program and inspect every variable."
+        },
+        {
+          "id": "bug-index",
+          "difficulty": "easy",
+          "text": "What happens when this Kotlin code runs?",
+          "codeLang": "kotlin",
+          "code": "val nums = listOf(10, 20, 30)\nprintln(nums[3])",
+          "choices": ["Prints 30", "Crash: indices go 0..2, so there's no index 3", "Prints null", "Prints 0"],
+          "answer": 1,
+          "fact": "Lists start at index 0. Use nums.last() or nums.getOrNull(3) to stay safe."
+        },
+        {
+          "id": "bug-python-concat",
+          "difficulty": "medium",
+          "text": "What happens when this Python code runs?",
+          "codeLang": "python",
+          "code": "print(\"Score: \" + 10)",
+          "choices": ["Prints Score: 10", "TypeError: you can't add a str and an int", "Prints Score: + 10", "Prints 10"],
+          "answer": 1,
+          "fact": "Use str(10) or an f-string: f\"Score: {10}\". PyCharm warns you about type problems like this before you run the code."
+        },
+        {
+          "id": "bug-js-const",
+          "difficulty": "easy",
+          "text": "What happens when this JavaScript code runs?",
+          "codeLang": "javascript",
+          "code": "const x = 1;\nx = 2;",
+          "choices": ["x becomes 2", "x stays 1, silently", "TypeError: assignment to a constant", "x becomes undefined"],
+          "answer": 2,
+          "fact": "const can't be reassigned. Use let for values that change. WebStorm highlights this mistake as you type."
+        }
+      ]
+    },
+    {
+      "id": "jetbrains-facts",
+      "name": "Cool JetBrains facts",
+      "questions": [
+        {
+          "id": "fact-self-funded",
+          "difficulty": "medium",
+          "text": "How much money from outside investors has JetBrains raised since 2000?",
+          "choices": ["$10 million", "None: it's self-funded", "$1 billion", "It's owned by Google"],
+          "answer": 1,
+          "fact": "JetBrains has grown to 2,800+ people without ever taking outside investment."
+        },
+        {
+          "id": "fact-first-product",
+          "difficulty": "medium",
+          "text": "What was JetBrains' very first product?",
+          "choices": ["IntelliJ IDEA", "Kotlin", "IntelliJ Renamer, a Java refactoring tool", "PyCharm"],
+          "answer": 2,
+          "fact": "JetBrains' first tool did just one thing well: renaming Java code safely."
+        },
+        {
+          "id": "fact-year",
+          "difficulty": "easy",
+          "text": "In which year was JetBrains founded?",
+          "choices": ["1995", "2000", "2010", "2015"],
+          "answer": 1,
+          "fact": "JetBrains was founded in February 2000 and has been building tools for developers ever since."
+        },
+        {
+          "id": "fact-city",
+          "difficulty": "medium",
+          "text": "In which city was JetBrains founded?",
+          "choices": ["Prague", "San Francisco", "London", "Berlin"],
+          "answer": 0,
+          "fact": "JetBrains started in Prague, Czech Republic, and now has offices around the world."
+        },
+        {
+          "id": "fact-original-name",
+          "difficulty": "medium",
+          "text": "What was JetBrains originally called?",
+          "choices": ["CodeBrains", "Jet Software", "PyBrains", "IntelliJ Software"],
+          "answer": 3,
+          "fact": "The company was first called IntelliJ Software. The name lives on in IntelliJ IDEA."
+        },
+        {
+          "id": "fact-founders",
+          "difficulty": "easy",
+          "text": "How many developers founded JetBrains?",
+          "choices": ["1", "3", "12", "100"],
+          "answer": 1,
+          "fact": "Three developers started JetBrains in 2000. Today it has more than 2,800 people."
+        },
+        {
+          "id": "fact-employees",
+          "difficulty": "medium",
+          "text": "Roughly how many people work at JetBrains today?",
+          "choices": ["About 50", "About 500", "More than 2,800", "More than 100,000"],
+          "answer": 2,
+          "fact": "More than 2,800 JetBrainers build tools used by millions of developers worldwide."
+        },
+        {
+          "id": "fact-mellum",
+          "difficulty": "medium",
+          "text": "What is Mellum?",
+          "choices": ["JetBrains' own AI model for code completion", "A Kotlin library for music", "A JetBrains office in Norway", "A keyboard shortcut"],
+          "answer": 0,
+          "fact": "JetBrains trained its own code-completion model, Mellum, and open-sourced it on Hugging Face in 2025."
+        },
+        {
+          "id": "fact-intellij-year",
+          "difficulty": "medium",
+          "text": "IntelliJ IDEA, JetBrains' flagship IDE, was first released in…",
+          "choices": ["1991", "2001", "2011", "2021"],
+          "answer": 1,
+          "fact": "IntelliJ IDEA has been around since 2001, and it's still one of the most popular Java IDEs."
+        },
+        {
+          "id": "fact-mono",
+          "difficulty": "easy",
+          "text": "What is JetBrains Mono?",
+          "choices": ["A one-person IDE", "A free font designed for reading code", "A monochrome theme", "A JetBrains office"],
+          "answer": 1,
+          "fact": "JetBrains Mono came out in 2020. It's free, open source, and has ligatures that turn -> or != into neat symbols."
+        },
+        {
+          "id": "fact-research",
+          "difficulty": "easy",
+          "text": "Besides building IDEs, JetBrains also…",
+          "choices": ["Makes video games", "Sells laptops", "Runs JetBrains Research, with teams working on AI for software engineering and more", "Owns a coffee chain"],
+          "answer": 2,
+          "fact": "JetBrains Research works on topics like AI for software engineering, and students can join as interns."
+        }
+      ]
+    },
+    {
+      "id": "life-at-jetbrains",
+      "name": "Life at JetBrains",
+      "questions": [
+        {
+          "id": "life-paid",
+          "difficulty": "easy",
+          "text": "Are JetBrains internships paid?",
+          "choices": ["No, they're unpaid", "Yes, and every intern gets a personal mentor", "Only for PhD students", "Interns are paid in stickers"],
+          "answer": 1,
+          "fact": "JetBrains interns are paid because their work has real value, and each one has a dedicated mentor."
+        },
+        {
+          "id": "life-real-work",
+          "difficulty": "easy",
+          "text": "What do interns at JetBrains work on?",
+          "choices": ["Only coffee runs", "Only testing", "Real products and research, from IDEs to AI", "Only documentation"],
+          "answer": 2,
+          "fact": "Interns work on real projects, often on features that end up in tools used by millions of developers."
+        },
+        {
+          "id": "life-duration",
+          "difficulty": "medium",
+          "text": "How long does a typical JetBrains internship last?",
+          "choices": ["1 week", "3 to 6 months", "5 years", "1 day"],
+          "answer": 1,
+          "fact": "Internships usually last 3 to 6 months, full-time or part-time."
+        },
+        {
+          "id": "life-remote",
+          "difficulty": "medium",
+          "text": "Where can JetBrains interns work from?",
+          "choices": ["Only from Prague", "Only from home", "Onsite or remote, depending on the project", "From a JetBrains submarine"],
+          "answer": 2,
+          "fact": "Depending on the project, internships can be onsite in a JetBrains office or remote."
+        },
+        {
+          "id": "life-apply-count",
+          "difficulty": "medium",
+          "text": "How many internship projects can you apply to at once?",
+          "choices": ["Only 1", "Up to 5", "Up to 100", "None, you get assigned randomly"],
+          "answer": 1,
+          "fact": "Browse the projects at internship.jetbrains.com and apply to up to five that excite you."
+        },
+        {
+          "id": "life-when",
+          "difficulty": "medium",
+          "text": "How often do JetBrains internship applications open?",
+          "choices": ["Once every 5 years", "Twice a year, usually in autumn and spring", "Only on leap years", "Never, it's invite-only"],
+          "answer": 1,
+          "fact": "New internship projects are usually posted in autumn and spring. Bookmark internship.jetbrains.com!"
+        },
+        {
+          "id": "life-where-apply",
+          "difficulty": "easy",
+          "text": "Where do you find JetBrains internship projects?",
+          "choices": ["internship.jetbrains.com", "In the IDE's Settings menu", "On a poster in Prague only", "You can't, it's secret"],
+          "answer": 0,
+          "fact": "All internship projects are listed at internship.jetbrains.com, with a description and the team behind each one."
+        },
+        {
+          "id": "life-own-ideas",
+          "difficulty": "easy",
+          "text": "Former JetBrains Research interns say they were encouraged to…",
+          "choices": ["Stay quiet", "Present their own ideas", "Only follow orders", "Work alone"],
+          "answer": 1,
+          "fact": "Former research interns describe a supportive culture where they had the same status as full-time employees."
+        },
+        {
+          "id": "life-not-only-coders",
+          "difficulty": "easy",
+          "text": "Do you have to be a programmer to intern at JetBrains?",
+          "choices": ["Yes, only Kotlin experts", "No: there are also design, marketing, research and operations internships", "Yes, with 10 years of experience", "Only if you've built your own IDE"],
+          "answer": 1,
+          "fact": "JetBrains internships cover engineering, research, design, marketing and operations."
+        },
+        {
+          "id": "life-hackathons",
+          "difficulty": "easy",
+          "text": "What internal events does JetBrains hold, where people build cool projects in a short time?",
+          "choices": ["Hackathons", "Cooking contests", "Chess tournaments only", "None"],
+          "answer": 0,
+          "fact": "JetBrains holds internal hackathons. This very game was built at one!"
+        },
+        {
+          "id": "life-offices",
+          "difficulty": "medium",
+          "text": "How many offices does JetBrains have around the world?",
+          "choices": ["Just 1", "3", "More than 10", "More than 100"],
+          "answer": 2,
+          "fact": "JetBrains has more than 10 offices worldwide, in Europe and beyond."
+        }
+      ]
+    },
+    {
+      "id": "easy-fun",
+      "name": "Quick and fun",
+      "questions": [
+        {
+          "id": "fun-not-jetbrains",
+          "difficulty": "easy",
+          "text": "Which of these is NOT a JetBrains product?",
+          "choices": ["PyCharm", "WebStorm", "Photoshop", "CLion"],
+          "answer": 2,
+          "fact": "JetBrains makes 10+ IDEs, one for nearly every popular language."
+        },
+        {
+          "id": "fun-for-whom",
+          "difficulty": "easy",
+          "text": "JetBrains makes tools for…",
+          "choices": ["Chefs", "Developers", "Pilots", "Hairdressers"],
+          "answer": 1,
+          "fact": "Millions of developers around the world use JetBrains tools every day."
+        },
+        {
+          "id": "fun-ide-meaning",
+          "difficulty": "easy",
+          "text": "What does IDE stand for?",
+          "choices": ["Integrated Development Environment", "Internet Data Exchange", "Intelligent Design Editor", "I Don't Exist"],
+          "answer": 0,
+          "fact": "An IDE combines an editor, a debugger, testing, version control and more in one app."
+        },
+        {
+          "id": "fun-is-jetbrains",
+          "difficulty": "easy",
+          "text": "Which of these IS a JetBrains IDE?",
+          "choices": ["Microsoft Word", "Spotify", "Instagram", "PyCharm"],
+          "answer": 3,
+          "fact": "PyCharm is one of the most popular Python IDEs in the world."
+        },
+        {
+          "id": "fun-ide-does",
+          "difficulty": "easy",
+          "text": "What does a JetBrains IDE help you do?",
+          "choices": ["Order pizza", "Write, run and debug code", "Edit holiday photos", "Book flights"],
+          "answer": 1,
+          "fact": "JetBrains IDEs understand your code, so they can suggest fixes, refactor safely and catch bugs early."
+        },
+        {
+          "id": "fun-teamcity",
+          "difficulty": "easy",
+          "text": "What is TeamCity?",
+          "choices": ["A football club", "A city-building game", "A JetBrains tool that builds and tests your code automatically (CI/CD)", "A map app"],
+          "answer": 2,
+          "fact": "TeamCity is JetBrains' CI/CD server: every time you push code, it can build, test and deploy it automatically."
+        },
+        {
+          "id": "fun-youtrack",
+          "difficulty": "easy",
+          "text": "What is YouTrack?",
+          "choices": ["A running app", "A JetBrains issue tracker and project management tool", "A music playlist", "A train timetable"],
+          "answer": 1,
+          "fact": "YouTrack helps teams plan work and track bugs and tasks."
+        },
+        {
+          "id": "fun-junie",
+          "difficulty": "easy",
+          "text": "Who (or what) is Junie?",
+          "choices": ["JetBrains' AI coding agent", "The JetBrains office cat", "A font", "A coffee machine"],
+          "answer": 0,
+          "fact": "Junie, launched in 2025, is JetBrains' AI coding agent. It can plan and carry out coding tasks in your IDE."
+        },
+        {
+          "id": "fun-own-language",
+          "difficulty": "easy",
+          "text": "Which programming language did JetBrains create?",
+          "choices": ["Klingon", "Esperanto", "Kotlin", "Morse code"],
+          "answer": 2,
+          "fact": "JetBrains created Kotlin, now used for Android apps, servers and even iOS."
+        },
+        {
+          "id": "fun-pycharm-name",
+          "difficulty": "easy",
+          "text": "PyCharm is the JetBrains IDE for which language?",
+          "choices": ["Python", "Pie-thon (a baking language)", "Pascal", "PowerPoint"],
+          "answer": 0,
+          "fact": "Py = Python. Most JetBrains IDE names hint at their language: PhpStorm, RubyMine, GoLand, RustRover…"
+        },
+        {
+          "id": "fun-debugger",
+          "difficulty": "easy",
+          "text": "What does a debugger help you do?",
+          "choices": ["Remove real insects from your laptop", "Find and fix bugs by pausing your program step by step", "Make code run faster automatically", "Translate code into English"],
+          "answer": 1,
+          "fact": "Set a breakpoint, run in debug mode, and watch every variable change, line by line."
+        },
+        {
+          "id": "fun-run-button",
+          "difficulty": "easy",
+          "text": "What colour is the ▶ Run button in JetBrains IDEs?",
+          "choices": ["Red", "Green", "Purple", "Invisible"],
+          "answer": 1,
+          "fact": "Green means go! You can also run code with a shortcut: Shift+F10 on Windows/Linux, ⌃R on Mac."
+        }
+      ]
+    },
+    {
+      "id": "shortcuts",
+      "name": "Shortcuts and tricks",
+      "questions": [
+        {
+          "id": "sc-search-everywhere",
+          "difficulty": "easy",
+          "text": "In any JetBrains IDE, pressing Shift twice opens…",
+          "choices": ["The terminal", "Search Everywhere", "Caps Lock", "Settings"],
+          "answer": 1,
+          "fact": "Search Everywhere finds files, classes, actions and settings in one place. It's the only shortcut you really need to remember!"
+        },
+        {
+          "id": "sc-alt-enter",
+          "difficulty": "easy",
+          "text": "Your code has a red underline. Which shortcut shows quick fixes?",
+          "choices": ["Ctrl+Z", "F5", "Esc", "Alt+Enter (⌥⏎ on Mac)"],
+          "answer": 3,
+          "fact": "Alt+Enter is the most famous JetBrains shortcut: it suggests a fix for almost anything."
+        },
+        {
+          "id": "sc-rename",
+          "difficulty": "medium",
+          "text": "Which shortcut renames a variable everywhere it's used, safely?",
+          "choices": ["Shift+F6", "Ctrl+R", "Ctrl+Alt+R", "Ctrl+N"],
+          "answer": 0,
+          "fact": "Shift+F6 renames a symbol and updates every usage across the whole project. JetBrains' first product was a renaming tool!"
+        },
+        {
+          "id": "sc-find-action",
+          "difficulty": "medium",
+          "text": "What does Find Action (Ctrl+Shift+A / ⌘⇧A) do?",
+          "choices": ["Searches Google", "Finds any IDE command or setting by typing its name", "Opens a terminal", "Deletes the current file"],
+          "answer": 1,
+          "fact": "Can't find a menu item? Find Action finds it. You don't have to memorise menus."
+        },
+        {
+          "id": "sc-comment",
+          "difficulty": "easy",
+          "text": "Which shortcut comments out the current line?",
+          "choices": ["Ctrl+/ (⌘/ on Mac)", "Ctrl+Q", "Alt+F4", "Shift+Shift"],
+          "answer": 0,
+          "fact": "Press it again to uncomment. It works in every language the IDE knows."
+        },
+        {
+          "id": "sc-duplicate",
+          "difficulty": "medium",
+          "text": "In JetBrains IDEs, Ctrl+D (⌘D on Mac) in the editor…",
+          "choices": ["Deletes the file", "Duplicates the current line", "Opens the debugger", "Adds a bookmark in your browser"],
+          "answer": 1,
+          "fact": "Ctrl+D duplicates the line or selection. Perfect for writing similar lines fast."
+        },
+        {
+          "id": "sc-reformat",
+          "difficulty": "medium",
+          "text": "Your code's indentation is a mess. Which shortcut reformats it?",
+          "choices": ["Ctrl+Alt+L (⌥⌘L on Mac)", "Ctrl+P", "Alt+Tab", "F1"],
+          "answer": 0,
+          "fact": "Reformat Code fixes indentation and spacing according to your project's style settings."
+        },
+        {
+          "id": "sc-declaration",
+          "difficulty": "medium",
+          "text": "How do you jump to where a function is defined?",
+          "choices": ["Ctrl+Click on it, or Ctrl+B (⌘B on Mac)", "Scroll until you find it", "Ask a colleague", "Restart the IDE"],
+          "answer": 0,
+          "fact": "Go to Declaration works across the whole project, even into libraries."
+        },
+        {
+          "id": "sc-recent-files",
+          "difficulty": "medium",
+          "text": "Which shortcut shows your recently opened files?",
+          "choices": ["Ctrl+E (⌘E on Mac)", "Ctrl+S", "Ctrl+Shift+Esc", "F12 in the browser"],
+          "answer": 0,
+          "fact": "Recent Files is one of the fastest ways to jump around a project. Start typing to filter the list."
+        },
+        {
+          "id": "sc-local-history",
+          "difficulty": "medium",
+          "text": "You broke your code and never committed it to Git. Which IDE feature can bring back an earlier version?",
+          "choices": ["Local History", "Recycle Bin", "Nothing, it's gone forever", "Ctrl+Alt+Delete"],
+          "answer": 0,
+          "fact": "Local History keeps track of your changes automatically, even without Git. It's a lifesaver!"
+        },
+        {
+          "id": "sc-generate",
+          "difficulty": "medium",
+          "text": "Which shortcut generates code like constructors, getters and setters for you?",
+          "choices": ["Ctrl+G", "Alt+Insert (⌘N on Mac)", "Shift+Delete", "Ctrl+Alt+Del"],
+          "answer": 1,
+          "fact": "Generate saves typing boilerplate. Let the IDE write the boring parts!"
+        }
+      ]
+    },
+    {
+      "id": "kotlin",
+      "name": "Kotlin trivia",
+      "questions": [
+        {
+          "id": "kt-island",
+          "difficulty": "medium",
+          "text": "Kotlin is named after…",
+          "choices": ["A kettle brand", "An island near St. Petersburg", "Its inventor's cat", "A Finnish word for code"],
+          "answer": 1,
+          "fact": "Like Java (an Indonesian island), Kotlin is named after an island: Kotlin Island in the Gulf of Finland."
+        },
+        {
+          "id": "kt-android",
+          "difficulty": "easy",
+          "text": "In 2019, Google announced that Android development is…",
+          "choices": ["Java-only", "Python-first", "Kotlin-first", "Moving to Swift"],
+          "answer": 2,
+          "fact": "Most professional Android apps today are written in Kotlin, a language born at JetBrains."
+        },
+        {
+          "id": "kt-1-0",
+          "difficulty": "medium",
+          "text": "When was Kotlin 1.0 released?",
+          "choices": ["2006", "2011", "2016", "2021"],
+          "answer": 2,
+          "fact": "Work on Kotlin started in 2010, and version 1.0 was released on 15 February 2016."
+        },
+        {
+          "id": "kt-mascot",
+          "difficulty": "medium",
+          "text": "What is the name of Kotlin's mascot?",
+          "choices": ["Kodee", "Kotty", "Duke", "Gopher"],
+          "answer": 0,
+          "fact": "Kodee, the purple Kotlin mascot, was introduced in 2023. (Duke is Java's mascot and the Gopher is Go's!)"
+        },
+        {
+          "id": "kt-where-runs",
+          "difficulty": "medium",
+          "text": "Where can Kotlin code run?",
+          "choices": ["Only on Android", "Only on servers", "Only in browsers", "All of these: Android, servers, browsers, iOS and more"],
+          "answer": 3,
+          "fact": "Kotlin compiles to the JVM, JavaScript, WebAssembly and native code, so one language works everywhere."
+        },
+        {
+          "id": "kt-java-interop",
+          "difficulty": "easy",
+          "text": "Can Kotlin and Java code live in the same project?",
+          "choices": ["No, never", "Yes, they work together seamlessly", "Only on Tuesdays", "Only with a paid plugin"],
+          "answer": 1,
+          "fact": "Kotlin is fully interoperable with Java, so teams can switch gradually, one file at a time."
+        },
+        {
+          "id": "kt-multiplatform",
+          "difficulty": "medium",
+          "text": "What does Kotlin Multiplatform let you do?",
+          "choices": ["Share code between Android, iOS, desktop and web", "Run Kotlin on a train platform", "Write CSS in Kotlin only", "Play multiplayer games"],
+          "answer": 0,
+          "fact": "With Kotlin Multiplatform, you write business logic once and use it on every platform."
+        },
+        {
+          "id": "kt-compose",
+          "difficulty": "medium",
+          "text": "With Compose Multiplatform you can build one Kotlin UI for…",
+          "choices": ["Only Android", "Android and iOS (and desktop and web)", "Only smartwatches", "Only printers"],
+          "answer": 1,
+          "fact": "Compose Multiplatform for iOS became stable in May 2025, so you can share UI between Android and iOS."
+        },
+        {
+          "id": "kt-ktor",
+          "difficulty": "medium",
+          "text": "What is Ktor?",
+          "choices": ["A Kotlin compiler", "A JetBrains office", "A Kotlin framework for building servers and HTTP clients", "A code font"],
+          "answer": 2,
+          "fact": "Ktor is JetBrains' Kotlin framework for backends, fully built on coroutines."
+        },
+        {
+          "id": "kt-open-source",
+          "difficulty": "easy",
+          "text": "Is Kotlin open source?",
+          "choices": ["No, it's secret", "Yes, anyone can use it and contribute", "Only for JetBrains employees", "Only the logo is"],
+          "answer": 1,
+          "fact": "Kotlin is open source under the Apache 2.0 license, and its development happens in public on GitHub."
+        },
+        {
+          "id": "kt-fun",
+          "difficulty": "easy",
+          "text": "Which keyword declares a function in Kotlin?",
+          "choices": ["function", "def", "fun", "func"],
+          "answer": 2,
+          "fact": "fun main() { println(\"Hello!\") } is a complete Kotlin program. Writing Kotlin really is fun!"
+        }
+      ]
+    },
+    {
+      "id": "students",
+      "name": "Free stuff for students",
+      "questions": [
+        {
+          "id": "stu-free",
+          "difficulty": "easy",
+          "text": "How much does a JetBrains IDE cost for a university student?",
+          "choices": ["€10/month", "Half price", "Free", "Free for one week"],
+          "answer": 2,
+          "fact": "Students get JetBrains IDEs for free with an educational license. Ask at the booth how!"
+        },
+        {
+          "id": "stu-non-commercial",
+          "difficulty": "medium",
+          "text": "Which of these can anyone use for free for non-commercial projects?",
+          "choices": ["None of them", "Only Notepad", "Only paid versions exist", "WebStorm, Rider and RustRover"],
+          "answer": 3,
+          "fact": "Since 2024, a growing list of JetBrains IDEs is free for learning, hobby and open-source projects."
+        },
+        {
+          "id": "stu-who",
+          "difficulty": "easy",
+          "text": "Who can get a free JetBrains educational license?",
+          "choices": ["Students and teachers", "Only professors", "Only students over 30", "Only JetBrains employees' children"],
+          "answer": 0,
+          "fact": "Both students and teachers can use JetBrains IDEs for free for their studies and classes."
+        },
+        {
+          "id": "stu-verify",
+          "difficulty": "medium",
+          "text": "How can you prove you're a student to get the free license?",
+          "choices": ["Sing the Kotlin anthem", "With your university email or an ISIC student card", "Send a selfie", "You don't need to, it's automatic"],
+          "answer": 1,
+          "fact": "A university email address is the quickest way. An ISIC card or official document works too."
+        },
+        {
+          "id": "stu-duration",
+          "difficulty": "medium",
+          "text": "How long does the free student license last?",
+          "choices": ["One day", "One year, and you can renew it while you study", "Forever, no matter what", "One hour"],
+          "answer": 1,
+          "fact": "Renew it every year for as long as you're a student."
+        },
+        {
+          "id": "stu-github-pack",
+          "difficulty": "medium",
+          "text": "Which student program also gives you free JetBrains IDEs?",
+          "choices": ["GitHub Student Developer Pack", "Netflix Student", "Spotify Premium Student", "None"],
+          "answer": 0,
+          "fact": "The GitHub Student Developer Pack includes JetBrains IDEs, so there's one more way to get them for free."
+        },
+        {
+          "id": "stu-academy",
+          "difficulty": "easy",
+          "text": "What can you do with JetBrains Academy?",
+          "choices": ["Get a university degree in Prague", "Learn programming with courses right inside your IDE", "Rent a JetBrains office", "Nothing, it's a museum"],
+          "answer": 1,
+          "fact": "JetBrains Academy offers free courses in Kotlin, Java, Python and more, right inside your IDE."
+        },
+        {
+          "id": "stu-non-commercial-meaning",
+          "difficulty": "easy",
+          "text": "Which of these counts as non-commercial use (allowed with the free license)?",
+          "choices": ["Paid client work", "Selling software for profit", "Your company's product", "Learning, hobby projects and open source"],
+          "answer": 3,
+          "fact": "Learning, hobby projects, open source and content creation all count as non-commercial use."
+        },
+        {
+          "id": "stu-clion-free",
+          "difficulty": "medium",
+          "text": "Which C/C++ IDE became free for non-commercial use in 2025?",
+          "choices": ["CLion", "Visual Basic 6", "Turbo Pascal", "Notepad++ Pro"],
+          "answer": 0,
+          "fact": "CLion joined the free non-commercial program in May 2025, followed by RubyMine and DataGrip later that year."
+        },
+        {
+          "id": "stu-commercial",
+          "difficulty": "medium",
+          "text": "You start a startup and sell your app. Can you keep using the free license for it?",
+          "choices": ["Yes, forever", "No: commercial work needs a paid license", "Only on weekends", "Only if the app is in Kotlin"],
+          "answer": 1,
+          "fact": "Free licenses are for learning and non-commercial work. JetBrains also has offers for startups."
+        },
+        {
+          "id": "stu-playground",
+          "difficulty": "easy",
+          "text": "How much does it cost to try Kotlin in your browser at play.kotlinlang.org?",
+          "choices": ["€5 per run", "Nothing, it's free", "You need a JetBrains job first", "One Kotlin coin"],
+          "answer": 1,
+          "fact": "The Kotlin Playground runs Kotlin right in your browser. Try it on your phone after this game!"
+        }
+      ]
+    }
+  ]
+}
