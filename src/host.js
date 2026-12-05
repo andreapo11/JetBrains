@@ -52,6 +52,8 @@ const nameItem = (p, extraClass) => {
   li.textContent = p.name; // textContent: nicknames are never treated as HTML
   if (extraClass) li.classList.add(extraClass);
   if (!p.connected) li.classList.add('offline-player');
+  // Answered correctly: may move early once this time passes (see tick()).
+  if (p.releaseAt) li.dataset.releaseAt = p.releaseAt;
   return li;
 };
 
@@ -134,5 +136,9 @@ function tick() {
   const left = Math.max(0, Math.ceil((state.phaseEndsAt - (Date.now() + clockOffset)) / 1000));
   $('timer').textContent = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
   $('timer').classList.toggle('urgent', left <= 10);
+  const now = Date.now() + clockOffset;
+  for (const li of document.querySelectorAll('[data-release-at]')) {
+    li.classList.toggle('early', now >= Number(li.dataset.releaseAt));
+  }
 }
 setInterval(tick, 250);

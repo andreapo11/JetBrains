@@ -35,31 +35,38 @@ export const CATEGORIES = loadCategories();
 /** Fresh per-player quiz state. */
 export const newQuizState = () => ({
   asked: new Set(), // question ids already seen this game
-  slot: 0, // position in the phase's category rotation
-  current: null, // { question, categoryName, order }
-  lockedUntil: 0,
+  typesSeen: new Set(), // category indices this player had (resets after all types)
+  current: null, // { question, categoryName, categoryIndex, order }: this turn's unanswered question
+  result: null, // how this turn's question went, once answered
 });
 
 /**
- * Pick the next question for a player.
- * `rotation` is the phase's shuffled list of category indices; each player starts at a
- * different slot and moves one step per question, so players are spread across types.
+ * Pick a player's question for this turn.
+ * Prefers a type the player hasn't had yet AND that no other player waiting
+ * right now has (`takenTypes`), so types vary per player and per turn.
  */
-export function nextQuestion(quiz, rotation) {
-  for (let step = 0; step < rotation.length; step++) {
-    const category = CATEGORIES[rotation[(quiz.slot + step) % rotation.length]];
-    const fresh = category.questions.filter((q) => !quiz.asked.has(q.id));
-    if (!fresh.length) continue;
-    const question = fresh[Math.floor(Math.random() * fresh.length)];
-    quiz.slot += step + 1;
-    quiz.asked.add(question.id);
-    // order[displayedIndex] = original index, so options appear in a new order each time.
-    const order = shuffle(question.choices.map((_, i) => i));
-    return { question, categoryName: category.name, order };
+export function nextQuestion(quiz, takenTypes = new Set()) {
+  if (quiz.typesSeen.size >= CATEGORIES.length) quiz.typesSeen.clear();
+  const hasFresh = (i) => CATEGORIES[i].questions.some((q) => !quiz.asked.has(q.id));
+  const all = shuffle(CATEGORIES.map((_, i) => i)).filter(hasFresh);
+  if (!all.length) {
+    quiz.asked.clear(); // seen everything (very long game): start over
+    return nextQuestion(quiz, takenTypes);
   }
-  // Seen everything (very long game): start over.
-  quiz.asked.clear();
-  return nextQuestion(quiz, rotation);
+  const pick =
+    all.find((i) => !quiz.typesSeen.has(i) && !takenTypes.has(i)) ??
+    all.find((i) => !quiz.typesSeen.has(i)) ??
+    all.find((i) => !takenTypes.has(i)) ??
+    all[0];
+
+  const category = CATEGORIES[pick];
+  const fresh = category.questions.filter((q) => !quiz.asked.has(q.id));
+  const question = fresh[Math.floor(Math.random() * fresh.length)];
+  quiz.asked.add(question.id);
+  quiz.typesSeen.add(pick);
+  // order[displayedIndex] = original index, so options appear in a new order each time.
+  const order = shuffle(question.choices.map((_, i) => i));
+  return { question, categoryName: category.name, categoryIndex: pick, order };
 }
 
 /** What the phone gets: never includes the correct answer. */

@@ -9,5 +9,6 @@ export const config = {
   hideSeconds: num('HIDE_SECONDS', 60),
   seekSeconds: num('SEEK_SECONDS', 60),
   pointsPerCorrectAnswer: 10,
-  wrongAnswerWaitMs: num('WRONG_WAIT_MS', 3000),
+  // Reward for a correct answer: a waiting player may start moving this many seconds early.
+  earlyReleaseSeconds: num('EARLY_RELEASE_SECONDS', 10),
 };

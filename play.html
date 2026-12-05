@@ -58,21 +58,28 @@
           <p class="instruction" id="instruction"></p>
         </div>
 
-        <!-- Quiz: shown while it's your turn to wait -->
+        <!-- Quiz: one question per waiting turn -->
         <div class="panel quiz" id="quiz" hidden>
           <div class="quiz-head">
             <span class="category" id="q-category"></span>
             <span class="mono score" id="score"></span>
           </div>
+          <p class="reward" id="q-reward"></p>
           <p class="q-text" id="q-text"></p>
           <pre class="code" id="q-code" hidden><code></code></pre>
           <div class="choices" id="q-choices"></div>
-          <div class="feedback" id="q-feedback" hidden>
-            <p class="verdict" id="q-verdict"></p>
-            <p class="fact" id="q-fact"></p>
-            <button type="button" class="primary" id="q-next">Next question →</button>
-          </div>
           <p class="error" id="q-error"></p>
+        </div>
+
+        <!-- After answering: result + personal countdown until you may move -->
+        <div class="panel answer-card" id="answer" hidden>
+          <p class="verdict" id="a-verdict"></p>
+          <p class="a-detail" id="a-detail"></p>
+          <p class="fact" id="a-fact"></p>
+          <div class="release" id="release">
+            <span id="release-label"></span>
+            <span class="mono release-timer" id="release-timer"></span>
+          </div>
         </div>
       </section>
 

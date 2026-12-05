@@ -130,7 +130,16 @@ A **self-service multiplayer game** that students start and play **without staff
 - 🟡 About **30 questions** in the first version. A player shouldn't get the same question twice in one game.
 - 🟡 After a **wrong answer**, the player waits **3 seconds** before the next question, to stop random guessing.
 
-## 8. Hint system
+## 8. Reward for a correct answer (replaces location hints)
+
+> **Changed (2026-12-05):** location-based hints are **out of scope for now**. Indoors on campuses GPS is too inaccurate (±20–50 m, no floors), and zone QR codes were rejected. The original hint design is kept below for reference.
+
+- ✅ A waiting player gets **one question per waiting turn**.
+- ✅ **Correct answer:** the player may **start moving 10 seconds before the phase ends** (configurable). Their phone shows a personal countdown and then "🏃 GO!". The booth marks them "moving early".
+- ✅ **Wrong answer:** the player waits the full phase. They still see the right answer and the fact.
+- Correct answers also give +10 points for the leaderboard.
+
+### Original hint design (not implemented)
 
 ### 8.1 Principle
 - ✅ Each **correct answer** gives the player **one hint** about the **opposing team**.

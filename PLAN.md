@@ -52,7 +52,7 @@ index.html, play.html, vite.config.js
 | 2 | Joining with a nickname + live lobby | 1.25 h | Must | 2 h |
 | 3 | Game engine: teams, rounds, phases, timer | 1.5 h | Must | 3.5 h |
 | 4 | Quiz | 1.5 h | Must | 5 h |
-| 5 | Location and hints | 2 h | Must | 7 h |
+| 5 | Reward: one question per turn, move 10 s early | 2 h | Must | 7 h |
 | 6 | Catching and win conditions | 1 h | Must | 8 h |
 | — | **🎯 MVP line: the game is fully playable** | | | **8 h** |
 | 7 | Bot simulator | 0.75 h | Should | 8.75 h |
@@ -200,42 +200,32 @@ Not included yet: entering a nickname and the live player list (stage 2).
 
 ---
 
-## Stage 5: Location and hints (2 h) ⚠️ the riskiest stage
+## Stage 5: One question per turn, reward = move 10 s early (2 h)
 
-**Goal:** a correct answer gives a distance hint about the other team, based on real phone locations.
+> **Changed (2026-12-05):** location-based hints are dropped for now. GPS is too inaccurate indoors on campuses, and zone QR codes were rejected. The reward for a correct answer is now a head start.
 
-### How to implement
-**Phone**
-- `navigator.geolocation.watchPosition` with high accuracy enabled, started on join. (The join button press counts as the user action browsers need before asking permission.)
-- Send `player:location { lat, lng, accuracy }` at most every 2 s, and re-send every 5 s even when standing still.
-- Show the location status in the footer: "📍 ±12 m", or a clear warning if it's denied or the page isn't on HTTPS.
+**Goal:** answering correctly lets a waiting player start moving 10 seconds before everyone else.
 
-**Server, `server/hints.js`**
-- `distance(a, b)`: the haversine formula, which gives metres between two GPS points.
-- `bearing(a, b)`: compass direction (N, NE, E…).
-- `makeHint(player, opponents)` picks one of:
-  - **nearest:** "Nearest seeker is about 40 m away."
-  - **count:** "2 hiders within 50 m of you!" / "No seekers within 20 m."
-  - **direction:** "Nearest hider is to the north-east, ~30 m."
-- **Fuzzing:** round to 10 m, and say "under 10 m" when very close. With poor accuracy (> 40 m), add "(weak GPS, so treat this as rough)".
-- Only **uncaught** opponents with a known location count.
-- Locations are **never sent to any client**. Only hint text leaves the server.
+### Use cases
+| Who | Can do / sees |
+|---|---|
+| **Waiting player** (seekers during HIDE, hiders during SEEK) | Gets **one** question per waiting turn, with "⚡ Answer correctly and you can start moving 10 s early!" |
+| **Correct answer** | "✅ Correct! You can move 10 s early", the answer and the fact, then a personal countdown "You can move in 0:12", then a pulsing **"🏃 GO! You can move now!"** (plus vibration) 10 s before the phase ends. +10 points. |
+| **Wrong answer** | "❌ Not quite", what they picked, the right answer, the fact, then a countdown to the normal phase end |
+| **Booth screen** | Players who earned the head start get **"🏃 moving early"** next to their name once their time comes |
 
-**Phone UI:** a new hint is shown in the quiz feedback, and a "Your hints" list shows how old each hint is ("12 s ago").
+### Rules
+- One question per waiting turn (5 rounds means 5 questions per player per game). No retries.
+- A correct answer in the last 10 s releases the player immediately.
+- Moving early is on the honour system. The booth screen shows who is allowed to.
+- The release time is configurable (`EARLY_RELEASE_SECONDS`, default 10).
 
 ### How to test
-- **Logic tests with known coordinates:**
-  - the distance between two fixed points matches a reference value within 1 m
-  - north/east/south/west bearings
-  - count hints at radii 20/50/100
-  - caught players are excluded
-  - "no location" → a friendly message
-- **Manual, laptop:** use Chrome DevTools → *Sensors* → set a custom location per window, to fake positions without walking.
-- **🚶 Real-world walk test (essential):** 2 phones, one stands still, the other walks away. Do the hints roughly follow the real distance (10 m, 30 m, 60 m)? Try indoors and outdoors.
-  - **If indoor GPS is unusable:** switch to only coarse hints ("close / medium / far") and widen the radii. Decide here, before polishing.
+- **Logic tests:** one question per turn, release time = phase end − 10 s, wrong answer means no release, last-seconds answer, fresh question each turn, different types for players waiting together.
+- **Browser check:** answer correctly, watch the countdown turn into "GO!" 10 s before the phase ends, and see the booth mark the player.
 
 ### Deliverable
-✅ Real location sharing from phones, a tested hint generator (3 hint types, fuzzing, privacy kept), and an accuracy check from a real walk, with a decision on the radii.
+✅ A head-start reward that replaces location hints, visible on phones and the booth.
 
 ---
 

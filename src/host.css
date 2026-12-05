@@ -342,3 +342,10 @@ button:disabled {
   text-align: left;
   margin: 8px 0 20px;
 }
+
+/* Waiting player who answered correctly and is now allowed to move early */
+.team li.early::after {
+  content: ' 🏃 moving early';
+  font-size: 0.7em;
+  color: #21d789;
+}

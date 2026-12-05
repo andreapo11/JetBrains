@@ -2,7 +2,7 @@
 //
 //   lobby ──start──▶ playing (round 1 HIDE → SEEK → round 2 HIDE → … → round N SEEK) ──▶ ended ──reset──▶ lobby
 import { config } from './config.js';
-import { CATEGORIES, shuffle, newQuizState, nextQuestion, questionView } from './quiz.js';
+import { shuffle, newQuizState, nextQuestion, questionView } from './quiz.js';
 
 export class Game {
   /** @param {() => void} onChange called after every state change */
@@ -53,6 +53,7 @@ export class Game {
       joinedAt: Date.now(),
       role: null,
       score: 0,
+      releaseAt: null,
       quiz: newQuizState(),
     });
     this.onChange();
@@ -106,6 +107,7 @@ export class Game {
       }
       p.role = null;
       p.score = 0;
+      p.releaseAt = null;
       p.quiz = newQuizState();
     }
     this.#toLobby();
@@ -144,7 +146,10 @@ export class Game {
     this.winner = winner;
     this.phase = null;
     this.phaseEndsAt = null;
-    for (const p of this.players.values()) p.quiz.current = null;
+    for (const p of this.players.values()) {
+      p.quiz.current = null;
+      p.releaseAt = null;
+    }
     this.onChange();
   }
 
@@ -157,46 +162,51 @@ export class Game {
   }
 
   /**
-   * New phase: shuffle the question types and start each answering player at a
-   * different type, so players answering together get a mix.
+   * New phase: every waiting player gets ONE question. The question types are
+   * shuffled and each player starts at a different type, so players answering
+   * together get a mix, and each player sees a new type every turn.
    */
   #dealQuestions() {
-    this.rotation = shuffle(CATEGORIES.map((_, i) => i));
-    let slot = 0;
+    const takenTypes = new Set(); // types already given to someone this turn
     for (const p of shuffle([...this.players.values()])) {
       p.quiz.current = null;
-      p.quiz.lockedUntil = 0;
+      p.quiz.result = null;
+      p.releaseAt = null;
       if (!this.canAnswer(p)) continue;
-      p.quiz.slot = slot++;
-      p.quiz.current = nextQuestion(p.quiz, this.rotation);
+      p.quiz.current = nextQuestion(p.quiz, takenTypes);
+      takenTypes.add(p.quiz.current.categoryIndex);
     }
   }
 
-  /** `choice` is the index of the option as shown on the phone. */
+  /**
+   * `choice` is the index of the option as shown on the phone.
+   * A correct answer lets the player start moving `earlyReleaseSeconds` before the phase ends.
+   */
   answer(id, questionId, choice) {
     const p = this.players.get(id);
     if (!p || !this.canAnswer(p)) return { ok: false, error: 'It’s not your turn to answer right now.' };
     const current = p.quiz.current;
-    if (!current || current.question.id !== questionId) return { ok: false, error: 'That question has expired.' };
-    if (Date.now() < p.quiz.lockedUntil) return { ok: false, error: 'Wait a moment before answering again.' };
+    if (!current) return { ok: false, error: 'You already answered this turn’s question.' };
+    if (current.question.id !== questionId) return { ok: false, error: 'That question has expired.' };
 
     const { question, order } = current;
     const correct = order[choice] === question.answer;
+    p.quiz.current = null; // one question per turn
     if (correct) {
       p.score += config.pointsPerCorrectAnswer;
-    } else {
-      p.quiz.lockedUntil = Date.now() + config.wrongAnswerWaitMs;
+      p.releaseAt = Math.max(Date.now(), this.phaseEndsAt - config.earlyReleaseSeconds * 1000);
     }
-    p.quiz.current = nextQuestion(p.quiz, this.rotation);
-    this.onChange();
-    return {
-      ok: true,
+    p.quiz.result = {
       correct,
-      correctChoice: order.indexOf(question.answer),
+      category: current.categoryName,
+      text: question.text,
+      code: question.code ?? null,
+      chosen: question.choices[order[choice]] ?? null,
+      correctAnswer: question.choices[question.answer],
       fact: question.fact,
-      points: correct ? config.pointsPerCorrectAnswer : 0,
-      waitMs: correct ? 0 : config.wrongAnswerWaitMs,
     };
+    this.onChange();
+    return { ok: true, correct };
   }
 
   // ---------- what the screens get ----------
@@ -214,17 +224,21 @@ export class Game {
       maxPlayers: config.maxPlayers,
       players: [...this.players.values()]
         .sort((a, b) => a.joinedAt - b.joinedAt)
-        .map(({ id, name, connected, role, score }) => ({ id, name, connected, role, score })),
+        // releaseAt: when a waiting player who answered correctly may start moving early.
+        .map(({ id, name, connected, role, score, releaseAt }) => ({ id, name, connected, role, score, releaseAt })),
     };
   }
 
   viewFor(id) {
     const p = this.players.get(id);
-    if (!p) return { ...this.publicState(), me: null, question: null };
+    if (!p) return { ...this.publicState(), me: null, question: null, answer: null };
+    const waiting = this.canAnswer(p);
     return {
       ...this.publicState(),
-      me: { id: p.id, name: p.name, role: p.role, score: p.score },
-      question: this.canAnswer(p) && p.quiz.current ? questionView(p.quiz.current) : null,
+      earlyReleaseSeconds: config.earlyReleaseSeconds,
+      me: { id: p.id, name: p.name, role: p.role, score: p.score, waiting, releaseAt: p.releaseAt },
+      question: waiting && p.quiz.current ? questionView(p.quiz.current) : null,
+      answer: waiting ? p.quiz.result : null,
     };
   }
 }

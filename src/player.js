@@ -96,10 +96,10 @@ const ROLE_GOAL = {
 const INSTRUCTION = {
   hider: {
     hide: 'Go hide now! Find a spot before the seekers come.',
-    seek: 'Stay hidden! While the seekers search, answer questions below.',
+    seek: 'Stay hidden! While the seekers search, answer your question below.',
   },
   seeker: {
-    hide: 'Wait near the booth. While the hiders hide, answer questions below.',
+    hide: 'Wait near the booth. While the hiders hide, answer your question below.',
     seek: 'Go and find the hiders!',
   },
 };
@@ -167,42 +167,50 @@ function renderResult() {
   $('my-score').textContent = `You scored ${state.me.score} points.`;
 }
 
-// ---------- quiz ----------
+// ---------- quiz: one question per waiting turn ----------
 
 let shownQuestionId = null; // question currently on screen
-let showingFeedback = false; // keep the answer + fact on screen until "Next"
 
 function renderQuiz() {
   const q = state.question;
+  const a = state.answer;
   $('score').textContent = `${state.me.score} pts`;
 
-  // Not our turn (or the phase just changed): put the quiz away.
-  if (!q) {
-    $('quiz').hidden = true;
-    shownQuestionId = null;
-    showingFeedback = false;
-    return;
+  // Question not answered yet
+  $('quiz').hidden = !q;
+  if (q && q.id !== shownQuestionId) {
+    shownQuestionId = q.id;
+    $('q-category').textContent = q.category;
+    $('q-reward').textContent = `⚡ Answer correctly and you can start moving ${state.earlyReleaseSeconds} s early!`;
+    $('q-text').textContent = q.text;
+    $('q-code').hidden = !q.code;
+    $('q-code').firstElementChild.textContent = q.code ?? '';
+    $('q-error').textContent = '';
+    $('q-choices').replaceChildren(
+      ...q.choices.map((text, i) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'choice';
+        b.textContent = text;
+        b.onclick = () => submitAnswer(q.id, i);
+        return b;
+      }),
+    );
   }
-  $('quiz').hidden = false;
-  if (showingFeedback || q.id === shownQuestionId) return; // don't disturb the player
-  shownQuestionId = q.id;
+  if (!q) shownQuestionId = null;
 
-  $('q-category').textContent = q.category;
-  $('q-text').textContent = q.text;
-  $('q-code').hidden = !q.code;
-  $('q-code').firstElementChild.textContent = q.code ?? '';
-  $('q-feedback').hidden = true;
-  $('q-error').textContent = '';
-  $('q-choices').replaceChildren(
-    ...q.choices.map((text, i) => {
-      const b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'choice';
-      b.textContent = text;
-      b.onclick = () => submitAnswer(q.id, i);
-      return b;
-    }),
-  );
+  // Answered: show how it went and the personal countdown
+  $('answer').hidden = !a;
+  if (a) {
+    $('a-verdict').textContent = a.correct
+      ? `✅ Correct! You can move ${state.earlyReleaseSeconds} s early`
+      : '❌ Not quite. You have to wait the full time.';
+    $('a-verdict').className = `verdict ${a.correct ? 'good' : 'bad'}`;
+    $('a-detail').textContent = a.correct
+      ? `Answer: “${a.correctAnswer}”`
+      : `You answered “${a.chosen}”. The right answer: “${a.correctAnswer}”.`;
+    $('a-fact').textContent = `💡 ${a.fact}`;
+  }
 }
 
 function submitAnswer(questionId, choice) {
@@ -211,54 +219,39 @@ function submitAnswer(questionId, choice) {
   socket.emit('quiz:answer', { questionId, choice }, (res) => {
     if (!res.ok) {
       $('q-error').textContent = res.error;
-      shownQuestionId = null; // e.g. expired: show whatever is current now
-      renderQuiz();
+      buttons.forEach((b) => (b.disabled = false));
       return;
     }
-    showingFeedback = true;
-    buttons[res.correctChoice].classList.add('correct');
-    if (!res.correct) buttons[choice].classList.add('wrong');
     navigator.vibrate?.(res.correct ? 60 : [60, 60, 60]);
-
-    $('q-verdict').textContent = res.correct ? `✅ Correct! +${res.points} points` : '❌ Not quite.';
-    $('q-verdict').className = `verdict ${res.correct ? 'good' : 'bad'}`;
-    $('q-fact').textContent = `💡 ${res.fact}`;
-    $('q-feedback').hidden = false;
-
-    // After a wrong answer, wait a few seconds before the next question.
-    const next = $('q-next');
-    if (res.waitMs) {
-      next.disabled = true;
-      let left = Math.ceil(res.waitMs / 1000);
-      next.textContent = `Next question in ${left}…`;
-      const t = setInterval(() => {
-        left--;
-        if (left > 0) next.textContent = `Next question in ${left}…`;
-        else {
-          clearInterval(t);
-          next.disabled = false;
-          next.textContent = 'Next question →';
-        }
-      }, 1000);
-    } else {
-      next.disabled = false;
-      next.textContent = 'Next question →';
-    }
   });
 }
 
-$('q-next').addEventListener('click', () => {
-  showingFeedback = false;
-  if (state?.question) renderQuiz();
-  $('quiz').scrollIntoView({ behavior: 'smooth', block: 'start' });
-});
+// ---------- countdowns ----------
 
-// Countdown runs locally between updates, corrected by the server's clock.
+const fmt = (s) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+const secondsUntil = (t) => Math.max(0, Math.ceil((t - (Date.now() + clockOffset)) / 1000));
+let buzzedRelease = null; // so the "GO!" buzz happens once per release
+
+// Runs locally between updates, corrected by the server's clock.
 function tick() {
   if (state?.status !== 'playing') return;
-  const left = Math.max(0, Math.ceil((state.phaseEndsAt - (Date.now() + clockOffset)) / 1000));
-  $('timer').textContent = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
+  const left = secondsUntil(state.phaseEndsAt);
+  $('timer').textContent = fmt(left);
   $('timer').classList.toggle('urgent', left <= 10);
+
+  // Personal countdown for a player who has answered this turn's question.
+  const a = state.answer;
+  if (!a || !state.me) return;
+  const until = a.correct ? state.me.releaseAt : state.phaseEndsAt;
+  const myLeft = secondsUntil(until);
+  const free = a.correct && myLeft === 0;
+  $('release').classList.toggle('free', free);
+  $('release-label').textContent = free ? '🏃 GO! You can move now!' : 'You can move in';
+  $('release-timer').textContent = free ? '' : fmt(myLeft);
+  if (free && buzzedRelease !== state.me.releaseAt) {
+    buzzedRelease = state.me.releaseAt;
+    navigator.vibrate?.([300, 100, 300]);
+  }
 }
 setInterval(tick, 250);
 
