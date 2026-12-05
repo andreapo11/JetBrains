@@ -278,3 +278,102 @@ a.button.primary {
   background: var(--accent);
   color: #000;
 }
+
+/* ---------- quiz ---------- */
+
+.quiz {
+  text-align: left;
+}
+
+.quiz-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.category {
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--warn);
+}
+
+.score {
+  color: var(--muted);
+}
+
+.q-text {
+  font-size: 1.2rem;
+  font-weight: 600;
+  margin: 0 0 12px;
+}
+
+.code {
+  background: #0c0c10;
+  border: 1px solid #3a3a44;
+  border-radius: 10px;
+  padding: 12px;
+  margin: 0 0 12px;
+  overflow-x: auto;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+.choices {
+  display: grid;
+  gap: 8px;
+}
+
+button.choice {
+  text-align: left;
+  font-weight: 400;
+  width: 100%;
+}
+
+button.choice:disabled {
+  opacity: 0.6;
+}
+
+button.choice.correct {
+  background: #21d789;
+  color: #000;
+  opacity: 1;
+  font-weight: 600;
+}
+
+button.choice.wrong {
+  background: #ff4d4d;
+  color: #fff;
+  opacity: 1;
+}
+
+.feedback {
+  margin-top: 12px;
+}
+
+.verdict {
+  font-weight: 700;
+  margin: 0 0 8px;
+}
+
+.verdict.good {
+  color: #21d789;
+}
+
+.verdict.bad {
+  color: #ff4d4d;
+}
+
+.fact {
+  background: var(--panel-2);
+  border-radius: 10px;
+  padding: 12px;
+  margin: 0 0 12px;
+}
+
+#q-next {
+  width: 100%;
+}

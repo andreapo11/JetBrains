@@ -55,6 +55,11 @@ io.on('connection', (socket) => {
     if (res.code === 'in_progress') socket.emit('state', game.viewFor(playerId));
   });
 
+  socket.on('quiz:answer', ({ questionId, choice } = {}, ack) => {
+    const playerId = socketPlayers.get(socket.id);
+    reply(ack, game.answer(playerId, questionId, Number(choice)));
+  });
+
   socket.on('disconnect', () => {
     const playerId = socketPlayers.get(socket.id);
     socketPlayers.delete(socket.id);

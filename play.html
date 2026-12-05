@@ -56,7 +56,23 @@
           </div>
           <p class="phase-name" id="phase-name"></p>
           <p class="instruction" id="instruction"></p>
-          <p class="muted small" id="coming-soon"></p>
+        </div>
+
+        <!-- Quiz: shown while it's your turn to wait -->
+        <div class="panel quiz" id="quiz" hidden>
+          <div class="quiz-head">
+            <span class="category" id="q-category"></span>
+            <span class="mono score" id="score"></span>
+          </div>
+          <p class="q-text" id="q-text"></p>
+          <pre class="code" id="q-code" hidden><code></code></pre>
+          <div class="choices" id="q-choices"></div>
+          <div class="feedback" id="q-feedback" hidden>
+            <p class="verdict" id="q-verdict"></p>
+            <p class="fact" id="q-fact"></p>
+            <button type="button" class="primary" id="q-next">Next question →</button>
+          </div>
+          <p class="error" id="q-error"></p>
         </div>
       </section>
 
@@ -66,6 +82,7 @@
           <p class="muted">Game over</p>
           <p class="winner" id="winner"></p>
           <p class="big" id="my-result"></p>
+          <p id="my-score"></p>
           <p>Students get all JetBrains IDEs <strong>for free</strong>.</p>
           <a class="button primary" href="https://www.jetbrains.com/community/education/#students" target="_blank" rel="noopener">Get your free license</a>
           <p class="muted small">Stay on this page to play the next game.</p>

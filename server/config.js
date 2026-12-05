@@ -8,4 +8,6 @@ export const config = {
   rounds: num('ROUNDS', 5),
   hideSeconds: num('HIDE_SECONDS', 60),
   seekSeconds: num('SEEK_SECONDS', 60),
+  pointsPerCorrectAnswer: 10,
+  wrongAnswerWaitMs: num('WRONG_WAIT_MS', 3000),
 };

@@ -2,15 +2,7 @@
 //
 //   lobby ──start──▶ playing (round 1 HIDE → SEEK → round 2 HIDE → … → round N SEEK) ──▶ ended ──reset──▶ lobby
 import { config } from './config.js';
-
-const shuffle = (arr) => {
-  const a = [...arr];
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [a[i], a[j]] = [a[j], a[i]];
-  }
-  return a;
-};
+import { CATEGORIES, shuffle, newQuizState, nextQuestion, questionView } from './quiz.js';
 
 export class Game {
   /** @param {() => void} onChange called after every state change */
@@ -54,7 +46,15 @@ export class Game {
       return { ok: false, error: `The game is full (${config.maxPlayers} players). Wait for the next one!` };
     }
 
-    this.players.set(id, { id, name, connected: true, joinedAt: Date.now(), role: null });
+    this.players.set(id, {
+      id,
+      name,
+      connected: true,
+      joinedAt: Date.now(),
+      role: null,
+      score: 0,
+      quiz: newQuizState(),
+    });
     this.onChange();
     return { ok: true };
   }
@@ -80,7 +80,11 @@ export class Game {
 
     // Half hide, half seek. With an odd number the extra player seeks.
     const hiders = Math.floor(players.length / 2);
-    shuffle(players).forEach((p, i) => (p.role = i < hiders ? 'hider' : 'seeker'));
+    shuffle(players).forEach((p, i) => {
+      p.role = i < hiders ? 'hider' : 'seeker';
+      p.score = 0;
+      p.quiz = newQuizState();
+    });
 
     this.status = 'playing';
     this.round = 1;
@@ -96,8 +100,13 @@ export class Game {
   /** Back to the lobby. Players still connected stay for the next game. */
   reset() {
     for (const [id, p] of this.players) {
-      if (!p.connected) this.players.delete(id);
-      else p.role = null;
+      if (!p.connected) {
+        this.players.delete(id);
+        continue;
+      }
+      p.role = null;
+      p.score = 0;
+      p.quiz = newQuizState();
     }
     this.#toLobby();
     this.onChange();
@@ -118,6 +127,7 @@ export class Game {
     this.phase = phase;
     this.phaseEndsAt = Date.now() + seconds * 1000;
     this.timer = setTimeout(() => this.#advance(), seconds * 1000);
+    this.#dealQuestions();
     this.onChange();
   }
 
@@ -134,7 +144,59 @@ export class Game {
     this.winner = winner;
     this.phase = null;
     this.phaseEndsAt = null;
+    for (const p of this.players.values()) p.quiz.current = null;
     this.onChange();
+  }
+
+  // ---------- quiz ----------
+
+  /** Seekers answer while hiders hide; hiders answer while seekers seek. */
+  canAnswer(p) {
+    if (this.status !== 'playing') return false;
+    return (this.phase === 'hide' && p.role === 'seeker') || (this.phase === 'seek' && p.role === 'hider');
+  }
+
+  /**
+   * New phase: shuffle the question types and start each answering player at a
+   * different type, so players answering together get a mix.
+   */
+  #dealQuestions() {
+    this.rotation = shuffle(CATEGORIES.map((_, i) => i));
+    let slot = 0;
+    for (const p of shuffle([...this.players.values()])) {
+      p.quiz.current = null;
+      p.quiz.lockedUntil = 0;
+      if (!this.canAnswer(p)) continue;
+      p.quiz.slot = slot++;
+      p.quiz.current = nextQuestion(p.quiz, this.rotation);
+    }
+  }
+
+  /** `choice` is the index of the option as shown on the phone. */
+  answer(id, questionId, choice) {
+    const p = this.players.get(id);
+    if (!p || !this.canAnswer(p)) return { ok: false, error: 'It’s not your turn to answer right now.' };
+    const current = p.quiz.current;
+    if (!current || current.question.id !== questionId) return { ok: false, error: 'That question has expired.' };
+    if (Date.now() < p.quiz.lockedUntil) return { ok: false, error: 'Wait a moment before answering again.' };
+
+    const { question, order } = current;
+    const correct = order[choice] === question.answer;
+    if (correct) {
+      p.score += config.pointsPerCorrectAnswer;
+    } else {
+      p.quiz.lockedUntil = Date.now() + config.wrongAnswerWaitMs;
+    }
+    p.quiz.current = nextQuestion(p.quiz, this.rotation);
+    this.onChange();
+    return {
+      ok: true,
+      correct,
+      correctChoice: order.indexOf(question.answer),
+      fact: question.fact,
+      points: correct ? config.pointsPerCorrectAnswer : 0,
+      waitMs: correct ? 0 : config.wrongAnswerWaitMs,
+    };
   }
 
   // ---------- what the screens get ----------
@@ -152,12 +214,17 @@ export class Game {
       maxPlayers: config.maxPlayers,
       players: [...this.players.values()]
         .sort((a, b) => a.joinedAt - b.joinedAt)
-        .map(({ id, name, connected, role }) => ({ id, name, connected, role })),
+        .map(({ id, name, connected, role, score }) => ({ id, name, connected, role, score })),
     };
   }
 
   viewFor(id) {
     const p = this.players.get(id);
-    return { ...this.publicState(), me: p ? { id: p.id, name: p.name, role: p.role } : null };
+    if (!p) return { ...this.publicState(), me: null, question: null };
+    return {
+      ...this.publicState(),
+      me: { id: p.id, name: p.name, role: p.role, score: p.score },
+      question: this.canAnswer(p) && p.quiz.current ? questionView(p.quiz.current) : null,
+    };
   }
 }

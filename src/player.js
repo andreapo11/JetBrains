@@ -96,17 +96,12 @@ const ROLE_GOAL = {
 const INSTRUCTION = {
   hider: {
     hide: 'Go hide now! Find a spot before the seekers come.',
-    seek: 'Stay hidden! The seekers are searching.',
+    seek: 'Stay hidden! While the seekers search, answer questions below.',
   },
   seeker: {
-    hide: 'Wait near the booth. The hiders are hiding.',
+    hide: 'Wait near the booth. While the hiders hide, answer questions below.',
     seek: 'Go and find the hiders!',
   },
-};
-
-const COMING_SOON = {
-  hider: { seek: '📝 Soon: answer JetBrains questions here to find out where the seekers are.' },
-  seeker: { hide: '📝 Soon: answer JetBrains questions here to earn hints about the hiders.' },
 };
 
 function render() {
@@ -157,7 +152,7 @@ function renderGame() {
   $('round').textContent = `Round ${round} of ${rounds}`;
   $('phase-name').textContent = phase === 'hide' ? 'HIDE' : 'SEEK';
   $('instruction').textContent = INSTRUCTION[role][phase];
-  $('coming-soon').textContent = COMING_SOON[role][phase] ?? '';
+  renderQuiz();
   tick();
 }
 
@@ -167,7 +162,94 @@ function renderResult() {
   $('winner').textContent = hidersWon ? 'Hiders win!' : 'Seekers win!';
   $('winner').className = `winner ${hidersWon ? 'hider' : 'seeker'}`;
   $('my-result').textContent = iWon ? 'Your team won! 🏆' : 'Good game! 👏';
+  $('my-score').textContent = `You scored ${state.me.score} points.`;
 }
+
+// ---------- quiz ----------
+
+let shownQuestionId = null; // question currently on screen
+let showingFeedback = false; // keep the answer + fact on screen until "Next"
+
+function renderQuiz() {
+  const q = state.question;
+  $('score').textContent = `${state.me.score} pts`;
+
+  // Not our turn (or the phase just changed): put the quiz away.
+  if (!q) {
+    $('quiz').hidden = true;
+    shownQuestionId = null;
+    showingFeedback = false;
+    return;
+  }
+  $('quiz').hidden = false;
+  if (showingFeedback || q.id === shownQuestionId) return; // don't disturb the player
+  shownQuestionId = q.id;
+
+  $('q-category').textContent = q.category;
+  $('q-text').textContent = q.text;
+  $('q-code').hidden = !q.code;
+  $('q-code').firstElementChild.textContent = q.code ?? '';
+  $('q-feedback').hidden = true;
+  $('q-error').textContent = '';
+  $('q-choices').replaceChildren(
+    ...q.choices.map((text, i) => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'choice';
+      b.textContent = text;
+      b.onclick = () => submitAnswer(q.id, i);
+      return b;
+    }),
+  );
+}
+
+function submitAnswer(questionId, choice) {
+  const buttons = [...$('q-choices').children];
+  buttons.forEach((b) => (b.disabled = true));
+  socket.emit('quiz:answer', { questionId, choice }, (res) => {
+    if (!res.ok) {
+      $('q-error').textContent = res.error;
+      shownQuestionId = null; // e.g. expired: show whatever is current now
+      renderQuiz();
+      return;
+    }
+    showingFeedback = true;
+    buttons[res.correctChoice].classList.add('correct');
+    if (!res.correct) buttons[choice].classList.add('wrong');
+    navigator.vibrate?.(res.correct ? 60 : [60, 60, 60]);
+
+    $('q-verdict').textContent = res.correct ? `✅ Correct! +${res.points} points` : '❌ Not quite.';
+    $('q-verdict').className = `verdict ${res.correct ? 'good' : 'bad'}`;
+    $('q-fact').textContent = `💡 ${res.fact}`;
+    $('q-feedback').hidden = false;
+
+    // After a wrong answer, wait a few seconds before the next question.
+    const next = $('q-next');
+    if (res.waitMs) {
+      next.disabled = true;
+      let left = Math.ceil(res.waitMs / 1000);
+      next.textContent = `Next question in ${left}…`;
+      const t = setInterval(() => {
+        left--;
+        if (left > 0) next.textContent = `Next question in ${left}…`;
+        else {
+          clearInterval(t);
+          next.disabled = false;
+          next.textContent = 'Next question →';
+        }
+      }, 1000);
+    } else {
+      next.disabled = false;
+      next.textContent = 'Next question →';
+    }
+  });
+}
+
+$('q-next').addEventListener('click', () => {
+  showingFeedback = false;
+  if (state?.question) renderQuiz();
+  $('quiz').scrollIntoView({ behavior: 'smooth', block: 'start' });
+});
 
 // Countdown runs locally between updates, corrected by the server's clock.
 function tick() {

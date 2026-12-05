@@ -299,3 +299,46 @@ button:disabled {
 .staff:hover {
   opacity: 1;
 }
+
+/* ---------- leaderboard ---------- */
+
+.teams {
+  grid-template-columns: 1fr 1fr 1fr;
+}
+
+.board h2 {
+  font-size: 1.8rem;
+}
+
+.leaderboard {
+  margin: 0;
+  padding-left: 1.4em;
+  display: grid;
+  gap: 8px;
+  font-size: 1.4rem;
+}
+
+.leaderboard li span:last-child {
+  float: right;
+}
+
+.leaderboard .hider {
+  color: var(--hider);
+}
+
+.leaderboard .seeker {
+  color: var(--seeker);
+}
+
+.leaderboard .empty {
+  list-style: none;
+  margin-left: -1.4em;
+  color: var(--muted);
+  font-size: 1.1rem;
+}
+
+.leaderboard.final {
+  width: min(480px, 100%);
+  text-align: left;
+  margin: 8px 0 20px;
+}

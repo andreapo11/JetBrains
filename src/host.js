@@ -86,10 +86,40 @@ function renderGame({ round, rounds, phase, players }) {
   $('phase-box').className = `phase panel ${phase}`;
   $('hiders').replaceChildren(...players.filter((p) => p.role === 'hider').map((p) => nameItem(p)));
   $('seekers').replaceChildren(...players.filter((p) => p.role === 'seeker').map((p) => nameItem(p)));
+  renderLeaderboard($('leaderboard'), players);
   tick();
 }
 
-function renderResult({ winner }) {
+// Top 5 by score; players with no points yet aren't listed.
+function renderLeaderboard(list, players) {
+  const top = players
+    .filter((p) => p.score > 0)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 5);
+  if (!top.length) {
+    const li = document.createElement('li');
+    li.className = 'empty';
+    li.textContent = 'Answer questions to get on the board!';
+    list.replaceChildren(li);
+    return;
+  }
+  list.replaceChildren(
+    ...top.map((p) => {
+      const li = document.createElement('li');
+      const name = document.createElement('span');
+      name.textContent = p.name;
+      name.className = p.role;
+      const score = document.createElement('span');
+      score.className = 'mono';
+      score.textContent = p.score;
+      li.append(name, score);
+      return li;
+    }),
+  );
+}
+
+function renderResult({ winner, players }) {
+  renderLeaderboard($('final-leaderboard'), players);
   const hidersWon = winner === 'hiders';
   $('winner').textContent = hidersWon ? 'Hiders win!' : 'Seekers win!';
   $('winner').className = `winner ${hidersWon ? 'hider' : 'seeker'}`;
