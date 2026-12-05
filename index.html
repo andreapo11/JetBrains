@@ -7,17 +7,29 @@
     <title>JetBrains Hide &amp; Seek · Booth</title>
   </head>
   <body>
-    <main class="booth">
-      <img src="/webstorm-logo.svg" alt="JetBrains WebStorm" class="logo" />
-      <h1 class="title">Hide <span class="gradient-text">&amp;</span> Seek</h1>
-      <p class="tagline muted">Scan to play. Learn about JetBrains while you hunt.</p>
-      <canvas id="qr" aria-label="QR code to join the game"></canvas>
-      <p class="mono join-url" id="join-url"></p>
-      <p class="warn" id="warn" hidden>
-        ⚠️ This page is open on <strong>localhost</strong>, so phones can’t reach the QR link.<br />
-        Run <span class="mono">npm run tunnel</span> and open this page through the https link it prints.
-      </p>
-    </main>
+    <div class="booth">
+      <aside class="join">
+        <img src="/webstorm-logo.svg" alt="JetBrains WebStorm" class="logo" />
+        <h1 class="title">Hide <span class="gradient-text">&amp;</span> Seek</h1>
+        <p class="tagline muted">Scan to play. Learn about JetBrains while you hunt.</p>
+        <canvas id="qr" aria-label="QR code to join the game"></canvas>
+        <p class="mono join-url" id="join-url"></p>
+        <p class="warn" id="warn" hidden>
+          ⚠️ This page is open on <strong>localhost</strong>, so phones can’t reach the QR link.<br />
+          Run <span class="mono">npm run tunnel</span> and open this page through the https link it prints.
+        </p>
+      </aside>
+
+      <main class="lobby panel">
+        <div class="lobby-head">
+          <h2>Players</h2>
+          <span class="mono count" id="count">0 / 6</span>
+        </div>
+        <p class="status" id="status"></p>
+        <ul class="players" id="players"></ul>
+        <p class="offline" id="offline" hidden>Connecting to the game server…</p>
+      </main>
+    </div>
     <script type="module" src="/src/host.js"></script>
   </body>
 </html>
