@@ -232,7 +232,6 @@ function renderResult() {
   $('winner').className = `winner ${hidersWon ? 'hider' : 'seeker'}`;
   $('my-result').textContent = iWon ? 'Your team won! 🏆' : 'Good game! 👏';
   $('end-reason').textContent = END_REASON[state.endReason] ?? '';
-  $('my-score').textContent = `You scored ${state.me.score} points.`;
 }
 
 // ---------- quiz: one question per waiting turn ----------
@@ -242,7 +241,6 @@ let shownQuestionId = null; // question currently on screen
 function renderQuiz() {
   const q = state.question;
   const a = state.answer;
-  $('score').textContent = `${state.me.score} pts`;
 
   // Question not answered yet
   $('quiz').hidden = !q;
@@ -495,7 +493,7 @@ function tryCatch(code) {
   const msg = $('catch-msg');
   socket.emit('catch', code, (res) => {
     msg.className = `catch-msg ${res.ok ? 'good' : 'bad'}`;
-    msg.textContent = res.ok ? `🎯 You caught ${res.name}! +${res.points} points` : res.error;
+    msg.textContent = res.ok ? `🎯 You caught ${res.name}!` : res.error;
     navigator.vibrate?.(res.ok ? [100, 50, 100, 50, 300] : [60, 60, 60]);
   });
 }

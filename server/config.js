@@ -8,9 +8,6 @@ export const config = {
   rounds: num('ROUNDS', 5),
   hideSeconds: num('HIDE_SECONDS', 60),
   seekSeconds: num('SEEK_SECONDS', 60),
-  pointsPerCorrectAnswer: 10,
-  pointsPerCatch: 50,
-  pointsForSurviving: 50,
   // Reward for a correct answer: a waiting player may start moving this many seconds early.
   earlyReleaseSeconds: num('EARLY_RELEASE_SECONDS', 10),
   // Motion check: waiting players must stay still.

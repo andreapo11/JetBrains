@@ -40,11 +40,11 @@ test('players are split half hiders, half seekers', () => {
   assert.equal(count(g, 'seeker'), 5);
 });
 
-test('with an odd number of players the extra one is a seeker', () => {
+test('with an odd number of players the extra one is a hider', () => {
   const g = gameWith(7);
   g.start();
-  assert.equal(count(g, 'hider'), 3);
-  assert.equal(count(g, 'seeker'), 4);
+  assert.equal(count(g, 'hider'), 4);
+  assert.equal(count(g, 'seeker'), 3);
 });
 
 test('the game starts in round 1, HIDE phase', () => {
@@ -133,4 +133,11 @@ test('stopping a game mid-way cancels its timer', () => {
   g.reset();
   wait(HIDE + SEEK);
   assert.equal(g.status, 'lobby');
+});
+
+test('there are no points anywhere', () => {
+  const g = gameWith(6);
+  g.start();
+  const text = JSON.stringify([g.publicState(), g.viewFor('p0')]);
+  assert.ok(!/score|points/i.test(text));
 });

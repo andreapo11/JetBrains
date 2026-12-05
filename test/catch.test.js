@@ -51,7 +51,7 @@ test('seekers cannot catch while they must stand still (HIDE)', () => {
   assert.match(res.error, /allowed to move/);
 });
 
-test('a seeker can catch during SEEK: hider out, +50 points', () => {
+test('a seeker can catch during SEEK: hider is out', () => {
   const g = startedGame();
   const [seeker] = byRole(g, 'seeker');
   const [hider] = byRole(g, 'hider');
@@ -61,7 +61,6 @@ test('a seeker can catch during SEEK: hider out, +50 points', () => {
   assert.equal(res.name, hider.name);
   assert.equal(hider.caught, true);
   assert.equal(hider.caughtBy, seeker.id);
-  assert.equal(seeker.score, config.pointsPerCatch);
 });
 
 test('a seeker can catch during the early start they earned in HIDE', () => {
@@ -134,7 +133,7 @@ test('hiders win at once if every seeker is disqualified', () => {
   assert.equal(g.endReason, 'seekers-out');
 });
 
-test('when time runs out, hiders win and every free hider gets +50', () => {
+test('when time runs out with a hider still free, hiders win', () => {
   const g = startedGame();
   const [seeker] = byRole(g, 'seeker');
   const [caught, free] = byRole(g, 'hider');
@@ -143,8 +142,7 @@ test('when time runs out, hiders win and every free hider gets +50', () => {
   for (let i = 0; i < config.rounds * 2; i++) if (g.status === 'playing') g.skipPhase();
   assert.equal(g.winner, 'hiders');
   assert.equal(g.endReason, 'time');
-  assert.equal(free.score, config.pointsForSurviving);
-  assert.equal(caught.score, 0);
+  assert.equal(free.caught, false);
 });
 
 test('the booth sees who was caught and by whom; a new game resets it', () => {

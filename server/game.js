@@ -54,7 +54,6 @@ export class Game {
       connected: true,
       joinedAt: Date.now(),
       role: null,
-      score: 0,
       releaseAt: null,
       motionReady: false, // phone has motion access and its sensor delivers data
       warnings: 0,
@@ -108,11 +107,10 @@ export class Game {
     // Players who aren't ready sit this game out; they can join the next one.
     for (const p of [...this.players.values()]) if (!this.isReady(p)) this.players.delete(p.id);
 
-    // Half hide, half seek. With an odd number the extra player seeks.
-    const hiders = Math.floor(players.length / 2);
+    // Half hide, half seek. With an odd number the extra player hides.
+    const hiders = Math.ceil(players.length / 2);
     shuffle(players).forEach((p, i) => {
       p.role = i < hiders ? 'hider' : 'seeker';
-      p.score = 0;
       p.warnings = 0;
       p.disqualified = false;
       p.caught = false;
@@ -152,7 +150,6 @@ export class Game {
         continue;
       }
       p.role = null;
-      p.score = 0;
       p.releaseAt = null;
       p.warnings = 0;
       p.disqualified = false;
@@ -198,9 +195,6 @@ export class Game {
     this.status = 'ended';
     this.winner = winner;
     this.endReason = reason;
-    if (reason === 'time') {
-      for (const p of this.players.values()) if (this.#isFreeHider(p)) p.score += config.pointsForSurviving;
-    }
     this.phase = null;
     this.phaseEndsAt = null;
     for (const p of this.players.values()) {
@@ -250,7 +244,6 @@ export class Game {
     const correct = order[choice] === question.answer;
     p.quiz.current = null; // one question per turn
     if (correct) {
-      p.score += config.pointsPerCorrectAnswer;
       p.releaseAt = Math.max(Date.now(), this.phaseEndsAt - config.earlyReleaseSeconds * 1000);
     }
     p.quiz.result = {
@@ -328,9 +321,8 @@ export class Game {
     hider.caught = true;
     hider.caughtBy = seeker.id;
     hider.quiz.current = null;
-    seeker.score += config.pointsPerCatch;
     if (!this.#checkWin()) this.onChange();
-    return { ok: true, name: hider.name, points: config.pointsPerCatch };
+    return { ok: true, name: hider.name };
   }
 
   /** Ends the game early if one team has nobody left. Returns true if it ended. */
@@ -366,12 +358,11 @@ export class Game {
       players: [...this.players.values()]
         .sort((a, b) => a.joinedAt - b.joinedAt)
         // releaseAt: when a waiting player who answered correctly may start moving early.
-        .map(({ id, name, connected, role, score, releaseAt, motionReady, disqualified, caught, caughtBy }) => ({
+        .map(({ id, name, connected, role, releaseAt, motionReady, disqualified, caught, caughtBy }) => ({
           id,
           name,
           connected,
           role,
-          score,
           releaseAt,
           ready: motionReady || !config.requireMotion,
           disqualified,
@@ -392,7 +383,6 @@ export class Game {
         id: p.id,
         name: p.name,
         role: p.role,
-        score: p.score,
         waiting,
         releaseAt: p.releaseAt,
         warnings: p.warnings,

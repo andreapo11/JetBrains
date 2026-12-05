@@ -263,6 +263,11 @@ Rule change: seekers now **"freeze where you are"** during HIDE, not "wait at th
 
 ---
 
+## Update (2026-12-05): no points, extra player hides
+
+- **Points removed completely:** no score, no "Top players" board, no "+10 / +50". The game is team-based only.
+- **Odd number of players: the extra player is a hider** (e.g. 7 → 4 hiders, 3 seekers).
+
 ## Stage 6: Catching and win conditions ✅ done (2026-12-05)
 
 > **As built:**

@@ -61,24 +61,22 @@ test('only ONE question per waiting turn', () => {
   assert.match(again.error, /already answered/);
 });
 
-test('a correct answer lets the player move 10 s before the phase ends, and gives points', () => {
+test('a correct answer lets the player move 10 s before the phase ends', () => {
   const g = startedGame();
   const p = byRole(g, 'seeker')[0];
   const res = g.answer(p.id, qid(p), rightChoice(p));
   assert.equal(res.correct, true);
   assert.equal(p.releaseAt, g.phaseEndsAt - EARLY);
-  assert.equal(p.score, config.pointsPerCorrectAnswer);
   // The booth sees it too:
   assert.equal(g.publicState().players.find((x) => x.id === p.id).releaseAt, g.phaseEndsAt - EARLY);
 });
 
-test('a wrong answer means waiting the full time, no points', () => {
+test('a wrong answer means waiting the full time', () => {
   const g = startedGame();
   const p = byRole(g, 'seeker')[0];
   const res = g.answer(p.id, qid(p), wrongChoice(p));
   assert.equal(res.correct, false);
   assert.equal(p.releaseAt, null);
-  assert.equal(p.score, 0);
 });
 
 test('after answering, the phone sees the result: right answer and fact', () => {
@@ -144,11 +142,10 @@ test('a player gets a different type each turn and never a repeated question', (
   assert.equal(new Set(types).size, types.length, `types: ${types.join(', ')}`);
 });
 
-test('scores and releases reset for a new game', () => {
+test('early releases reset for a new game', () => {
   const g = startedGame();
   const p = byRole(g, 'seeker')[0];
   g.answer(p.id, qid(p), rightChoice(p));
   g.reset();
-  assert.equal(p.score, 0);
   assert.equal(p.releaseAt, null);
 });

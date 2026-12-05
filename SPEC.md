@@ -80,7 +80,7 @@ A **self-service multiplayer game** that students start and play **without staff
 
 ### 6.2 Team assignment
 - ✅ When the game starts, players are randomly split into **hiders** and **seekers**, half each (5 + 5 with 10 players).
-- 🟡 With an odd number, the extra player becomes a **seeker**.
+- ✅ With an odd number, the extra player becomes a **hider** (e.g. 7 players → 4 hiders, 3 seekers).
 - ✅ **Roles never swap** during a game.
 - Each player's phone clearly shows their role.
 
@@ -102,7 +102,7 @@ A **self-service multiplayer game** that students start and play **without staff
 - ✅ **Seekers win** as soon as **every hider is caught**.
 - ✅ **Hiders win** if at least one hider is still uncaught when time runs out.
 - 🟡 This reading is based on "hiders win if they catch all seekers, and vice versa". **Confirm that hiders don't catch seekers.**
-- The booth screen shows the winning team, the final teams, and a leaderboard.
+- The booth screen shows the winning team, why they won, and who caught whom.
 - Each phone shows the result and a **call to action**: get the free JetBrains student license, and visit the booth.
 - 🟡 After the result screen, the lobby reopens for the next group (automatically or with one tap by staff).
 
@@ -110,7 +110,7 @@ A **self-service multiplayer game** that students start and play **without staff
 
 ### 7.1 When players answer
 - ✅ Players answer questions **while it's not their turn to move**: seekers during the hide phase, hiders during the seek phase.
-- 🟡 Caught hiders may keep answering for points (to keep learning), but they no longer get hints.
+- ✅ Caught hiders are out: no more questions, they just watch.
 
 ### 7.2 Question format
 - Multiple choice, **4 options**, exactly one correct answer.
@@ -137,7 +137,6 @@ A **self-service multiplayer game** that students start and play **without staff
 - ✅ A waiting player gets **one question per waiting turn**.
 - ✅ **Correct answer:** the player may **start moving 10 seconds before the phase ends** (configurable). Their phone shows a personal countdown and then "🏃 GO!". The booth marks them "moving early".
 - ✅ **Wrong answer:** the player waits the full phase. They still see the right answer and the fact.
-- Correct answers also give +10 points for the leaderboard.
 
 ### Original hint design (not implemented)
 
@@ -176,20 +175,12 @@ A **self-service multiplayer game** that students start and play **without staff
 - ✅ A catch happens by **scanning a QR code**: every hider has a **personal QR code** on their phone, and the seeker scans it with their phone.
 - 🟡 Each hider also has a short **4-character code** under the QR, which the seeker can type if the camera doesn't work.
 - 🟡 Catches only count during the **seek phase**.
-- 🟡 A caught hider is out: they're marked "caught" on the booth screen, and they keep the quiz for points (see §7.1).
+- ✅ A caught hider is out: they're marked "caught" on the booth screen and get no more questions.
 - The booth screen and the seeker's phone confirm the catch ("Anna caught Marko!").
 
-## 10. Scoring 🟡
+## 10. Scoring
 
-The win condition is team-based (§6.4). Individual points feed the leaderboard and give a sense of progress:
-
-| Action | Points |
-|---|---|
-| Correct quiz answer | +10 |
-| Catching a hider | +50 |
-| Hider surviving to the end | +50 |
-
-❓ Is an individual leaderboard wanted at all, or team result only? See §14.
+✅ **No points (decided 2026-12-05).** The game is purely team-based: seekers win by catching every hider, hiders win by surviving. There is no individual score or leaderboard.
 
 ## 11. Screens
 
@@ -197,8 +188,8 @@ The win condition is team-based (§6.4). Individual points feed the leaderboard 
 | State | Content |
 |---|---|
 | **Lobby** | Title, large join QR code, joined players with count vs minimum, Start button (if manual start), short "how to play" |
-| **In game** | Current round (e.g. 3/5), phase (**HIDE** / **SEEK**) in large type, countdown, hider and seeker lists (caught hiders crossed out), live event feed (catches, phase changes), leaderboard |
-| **Result** | Winning team, teams, leaderboard, student-license call to action, "New game" |
+| **In game** | Current round (e.g. 3/5), phase (**HIDE** / **SEEK**) in large type, countdown, hider and seeker lists (caught hiders crossed out), notices for catches and disqualifications |
+| **Result** | Winning team, reason, who caught whom, student-license call to action, "New game" |
 | **Staff controls** (unobtrusive) | Start, reset game, skip phase (for demos) |
 
 ### 11.2 Player phone
@@ -211,7 +202,7 @@ The win condition is team-based (§6.4). Individual points feed the leaderboard 
 | **Hider, hide phase** | "Go hide now!", plus access to their own catch QR code |
 | **Seeker, seek phase** | "Go find them!", Scan QR button, manual code entry, hints list |
 | **Quiz (whoever's turn)** | Question, 4 answers, then correct/wrong + fact + new hint, then "Next question" |
-| **Caught** | "You were caught", quiz continues for points |
+| **Caught** | "You were caught by …", then they watch |
 | **Result** | Win/lose, personal score, student-license link |
 
 Always visible during a game: role, round/phase, countdown, score, location status.
@@ -235,7 +226,6 @@ All parameters can be changed without code changes:
 | Seek phase length | 60 s | 🟡 see §6.3 |
 | Wrong-answer lockout | 3 s | 🟡 |
 | Hint radii | 20 / 50 / 100 m | 🟡 |
-| Points | 10 / 50 / 50 | 🟡 |
 
 A **quick test preset** (e.g. 20 s phases, 3 rounds) should be available for development and demos.
 
@@ -277,10 +267,10 @@ A **quick test preset** (e.g. 20 s phases, 3 rounds) should be available for dev
 | 3 | **Seek phase:** can hiders move while seekers are hunting, or must they stay put? | May move |
 | 4 | **Starting the game:** automatic countdown when enough players join, or staff presses Start? | Staff presses Start |
 | 5 | **Play area:** is there a boundary (e.g. "stay inside hall B")? Shown in the instructions? | Told verbally / in the instructions |
-| 6 | **Leaderboard:** individual points, or team result only? | Both |
+| 6 | **Leaderboard:** individual points, or team result only? | ✅ Team result only, no points |
 | 7 | **Hint types:** is the direction hint OK, or distance only? | Include direction |
 | 8 | **Reward:** do winners get anything physical (stickers, swag)? | None in software, just a CTA |
-| 9 | **Caught hiders:** keep answering for points, or do they just watch? | Keep answering |
+| 9 | **Caught hiders:** keep answering for points, or do they just watch? | ✅ They just watch |
 | 10 | **Number of games:** one game at a time at the booth? | Yes |
 
 ## 15. Out of scope / future ideas
